@@ -62,14 +62,16 @@ class Reranker:
         for num in numbers:
             # Digit boundaries prevent "2025" from matching inside "12025".
             if re.search(rf"(?<!\d){re.escape(num)}(?!\d)", chunk_text):
-                boost_score += 4.0
+                boost_score += 0.2
 
         for kw in keywords:
             # Word boundaries prevent "art" from matching inside "chart".
             if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", chunk_lower):
-                boost_score += 1.0
+                boost_score += 0.05
 
-        return min(boost_score, 10.0)
+        # Keep boost bounded on a 0–1 probability scale so it cannot
+        # dominate the reranker score.
+        return min(boost_score, 0.5)
 
     def rerank(
         self, question: str, chunks: list, top_k: int = 5, batch_size: int = 8
