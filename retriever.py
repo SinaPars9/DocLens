@@ -3,6 +3,57 @@ from typing import List, Dict, Any, Optional
 from vector_store import VectorStore
 from rank_bm25 import BM25Okapi
 
+# Small, hard English stopword list. Keeps BM25 focused on informative
+# terms without adding an NLTK dependency.
+_ENG_STOPWORDS = frozenset({
+    "a", "an", "the", "and", "or", "but", "if", "then", "else", "while",
+    "for", "to", "in", "of", "at", "by", "on", "off", "over", "under",
+    "again", "further", "once", "here", "there", "all", "any", "both",
+    "few", "more", "most", "other", "some", "such", "no", "nor", "not",
+    "only", "own", "same", "so", "than", "too", "very", "can", "will",
+    "just", "should", "now", "is", "are", "was", "were", "be", "been",
+    "being", "have", "has", "had", "do", "does", "did", "would", "could",
+    "about", "into", "through", "during", "before", "after", "above",
+    "below", "up", "down", "out", "because", "as", "until", "why", "how",
+    "what", "which", "who", "whom", "when", "where", "that", "this",
+    "these", "those", "i", "you", "he", "she", "it", "we", "they",
+    "my", "your", "his", "her", "its", "our", "their",
+})
+
+
+def _tokenize(text: str) -> List[str]:
+    """
+    Tokenize text for BM25 indexing and query matching.
+
+    Rules:
+      - Unicode word tokens, lowercased.
+      - Keep currency symbols (£ $ €) and digit-bearing tokens.
+      - Strip punctuation that the old regex was keeping:
+        "revenue," -> "revenue", "3." -> "3".
+      - Drop English stopwords and single-letter tokens (except digits
+        and currency symbols).
+      - Do NOT index the LLM-generated contextual prefix ("Context: ...");
+        only index the raw chunk body / table data so term frequency
+        reflects real content, not the repeated prefix.
+    """
+    # Alphanumeric word tokens (allowing internal hyphens/apostrophes so
+    # "e-mail" stays one term) plus standalone currency symbols.
+    tokens = re.findall(r"[A-Za-z0-9]+(?:[-’']\w+)*|[£$€]", text)
+    result: List[str] = []
+    for tok in tokens:
+        if tok in ("£", "$", "€"):
+            result.append(tok)
+            continue
+        tok = tok.lower()
+        # Drop trailing period / comma if the token ended in one (shouldn't
+        # happen with the regex above, but be defensive).
+        if len(tok) == 1 and not tok.isdigit():
+            continue
+        if tok in _ENG_STOPWORDS:
+            continue
+        result.append(tok)
+    return result
+
 
 class Retriever:
     def __init__(self, store: Optional[VectorStore] = None) -> None:
@@ -15,7 +66,13 @@ class Retriever:
         self._build_bm25_index()
 
     def _tokenize(self, text: str) -> List[str]:
-        return re.findall(r"[a-zA-Z0-9£$,.]+", text.lower())
+        # Strip the LLM-generated contextual prefix ("Context: ...") so BM25
+        # term frequency reflects actual chunk content, not the repeated prefix.
+        raw = text
+        if raw.startswith("Context: "):
+            parts = raw.split("\n\n", 1)
+            raw = parts[1] if len(parts) > 1 else raw
+        return _tokenize(raw)
 
     def _build_bm25_index(self) -> None:
         self.bm25 = None
@@ -40,10 +97,13 @@ class Retriever:
             if text is None:
                 continue
             safe_meta = meta if meta else {}
+            # Prefer the raw chunk body / table data for indexing so that
+            # repeated contextual prefixes don't inflate term frequency.
+            index_text = str(safe_meta.get("raw_text", "") or text)
             self.bm25_corpus.append(
                 {"id": chunk_id, "text": text, "metadata": safe_meta}
             )
-            tokenized_corpus.append(self._tokenize(text))
+            tokenized_corpus.append(self._tokenize(index_text))
 
         if tokenized_corpus:
             self.bm25 = BM25Okapi(tokenized_corpus)
