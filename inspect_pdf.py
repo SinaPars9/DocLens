@@ -65,6 +65,10 @@ def find_repeated_margin_texts(pymupdf_doc, min_pages=3, min_ratio=0.5):
     return {text for text, count in counts.items() if count >= threshold}
 
 
+def _dehyphenate(text: str) -> str:
+    return re.sub(r"([a-z])-\s*\n\s*([a-z])", r"\1\2", text)
+
+
 def _reading_order(elements, page_width, gutter=5):
     """Order (y0, x0, x1, text) blocks: left column then right column when the page has two columns."""
     mid = page_width / 2
@@ -206,6 +210,7 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path, repe
 
     text_elements = _reading_order(text_elements, pymupdf_page.rect.width)
     text_content = "\n\n".join(element[3] for element in text_elements)
+    text_content = _dehyphenate(text_content)
 
     return text_content, camelot_tables_text
 
