@@ -32,10 +32,91 @@ def block_overlaps_table(block, table_bbox, threshold=0.5):
 
 
 def is_table_empty(text: str) -> bool:
-    return not bool(re.search(r"[a-zA-Z0-9]", text))
+    return not any(ch.isalnum() for ch in text)
 
 
-def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
+def _normalize_margin_text(text: str) -> str:
+    text = re.sub(r"\s+", " ", text).strip().lower()
+    return re.sub(r"\d+", "#", text)
+
+
+def _is_margin_block(block, page_height, margin_ratio=0.08) -> bool:
+    _, y0, _, y1 = block[:4]
+    return y1 <= page_height * margin_ratio or y0 >= page_height * (1 - margin_ratio)
+
+
+def find_repeated_margin_texts(pymupdf_doc, min_pages=3, min_ratio=0.5):
+    """Find header/footer texts that repeat on most pages (page numbers are ignored)."""
+    n_pages = len(pymupdf_doc)
+    if n_pages < min_pages:
+        return set()
+
+    counts = {}
+    for page in pymupdf_doc:
+        seen = set()
+        for block in page.get_text("blocks"):
+            text = block[4].strip()
+            if text and _is_margin_block(block, page.rect.height):
+                seen.add(_normalize_margin_text(text))
+        for text in seen:
+            counts[text] = counts.get(text, 0) + 1
+
+    threshold = max(min_pages, min_ratio * n_pages)
+    return {text for text, count in counts.items() if count >= threshold}
+
+
+def _dehyphenate(text: str) -> str:
+    return re.sub(r"([a-z])-\s*\n\s*([a-z])", r"\1\2", text)
+
+
+def _reading_order(elements, page_width, gutter=5):
+    """Order (y0, x0, x1, text) blocks: left column then right column when the page has two columns."""
+    mid = page_width / 2
+    by_position = sorted(elements, key=lambda e: (e[0], e[1]))
+    left_count = sum(1 for e in elements if e[2] <= mid + gutter)
+    right_count = sum(1 for e in elements if e[1] >= mid - gutter)
+    if left_count < 3 or right_count < 3:
+        return by_position
+
+    ordered, left, right = [], [], []
+
+    def flush():
+        ordered.extend(sorted(left, key=lambda e: (e[0], e[1])))
+        ordered.extend(sorted(right, key=lambda e: (e[0], e[1])))
+        left.clear()
+        right.clear()
+
+    for e in by_position:
+        if e[2] <= mid + gutter:
+            left.append(e)
+        elif e[1] >= mid - gutter:
+            right.append(e)
+        else:
+            flush()
+            ordered.append(e)
+    flush()
+    return ordered
+
+
+def _with_caption(pymupdf_page, table_bbox, markdown_table, max_gap=60):
+    """Prefix a table with the 'Table N' caption block sitting directly above it."""
+    tx0, ttop, tx1, _ = table_bbox
+    best = None
+    for block in pymupdf_page.get_text("blocks"):
+        text = " ".join(block[4].split())
+        if not re.match(r"Table\s*\d+", text, re.IGNORECASE):
+            continue
+        bx0, _, bx1, by1 = block[:4]
+        gap = ttop - by1
+        if 0 <= gap <= max_gap and bx0 < tx1 and bx1 > tx0:
+            if best is None or gap < best[0]:
+                best = (gap, text)
+    if best is None:
+        return markdown_table
+    return f"{best[1]}\n\n{markdown_table}"
+
+
+def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path, repeated_margin_texts=frozenset()):
     """
     Extract text blocks and tables separately from a single page.
     Uses Camelot for tables (lattice), with pdfplumber as fallback.
@@ -66,10 +147,11 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
                 if is_table_empty(markdown_table):
                     continue
 
-                camelot_tables_text.append(markdown_table)
                 x0, y0, x1, y1 = table._bbox
                 page_height = pymupdf_page.rect.height
-                table_bboxes.append((x0, page_height - y1, x1, page_height - y0))
+                table_bbox = (x0, page_height - y1, x1, page_height - y0)
+                camelot_tables_text.append(_with_caption(pymupdf_page, table_bbox, markdown_table))
+                table_bboxes.append(table_bbox)
     except Exception as e:
         print(f"Camelot failed on page {page_number}: {e}")
 
@@ -97,7 +179,7 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
             if is_table_empty(markdown_table):
                 continue
 
-            camelot_tables_text.append(markdown_table)
+            camelot_tables_text.append(_with_caption(pymupdf_page, table_obj.bbox, markdown_table))
             table_bboxes.append(table_obj.bbox)
 
     text_blocks = pymupdf_page.get_text("blocks")
@@ -110,6 +192,13 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
         if not text:
             continue
 
+        if (
+            repeated_margin_texts
+            and _is_margin_block(block, pymupdf_page.rect.height)
+            and _normalize_margin_text(text) in repeated_margin_texts
+        ):
+            continue
+
         belongs_to_table = any(
             block_overlaps_table(block, bbox) for bbox in table_bboxes
         )
@@ -117,10 +206,11 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
         if belongs_to_table:
             continue
 
-        text_elements.append((y0, x0, text))
+        text_elements.append((y0, x0, x1, text))
 
-    text_elements.sort(key=lambda element: (element[0], element[1]))
-    text_content = "\n\n".join(element[2] for element in text_elements)
+    text_elements = _reading_order(text_elements, pymupdf_page.rect.width)
+    text_content = "\n\n".join(element[3] for element in text_elements)
+    text_content = _dehyphenate(text_content)
 
     return text_content, camelot_tables_text
 
@@ -139,6 +229,15 @@ def needs_ocr(pdf_path: str, min_chars_per_page: int = 50) -> bool:
     except Exception as e:
         print(f"[needs_ocr] check failed: {e}")
         return False
+
+
+def sparse_page_numbers(pdf_path: str, min_chars_per_page: int = 50) -> list:
+    try:
+        with pymupdf.open(pdf_path) as doc:
+            return [p.number + 1 for p in doc if len(p.get_text().strip()) < min_chars_per_page]
+    except Exception as e:
+        print(f"[sparse_page_numbers] check failed: {e}")
+        return []
 
 
 def _page_to_text(page) -> str:
@@ -246,6 +345,19 @@ def load_pdf_documents(pdf_path):
         except Exception as e:
             print(f"[TextLens] Failed, falling back: {e}")
 
+    ocr_pages = {}
+    sparse = sparse_page_numbers(pdf_path)
+    if sparse:
+        try:
+            ocr_pages = {
+                d.metadata["page"]: d
+                for d in _extract_with_textlens(pdf_path)
+                if d.metadata["page"] in sparse
+            }
+            print(f"[TextLens] Per-page OCR for pages: {sorted(ocr_pages)}")
+        except Exception as e:
+            print(f"[TextLens] Per-page OCR failed: {e}")
+
     documents = []
 
     with pymupdf.open(pdf_path) as pdf_text, pdfplumber.open(pdf_path) as pdf_tables:
@@ -253,17 +365,21 @@ def load_pdf_documents(pdf_path):
         if len(pdf_text) != len(pdf_tables.pages):
             raise ValueError("The PDF readers returned different page counts.")
 
+        repeated_margin_texts = find_repeated_margin_texts(pdf_text)
+
         for page_index in range(len(pdf_text)):
             page_number = page_index + 1
             pymupdf_page = pdf_text[page_index]
             plumber_page = pdf_tables.pages[page_index]
 
             text_content, tables = extract_page_content(
-                pymupdf_page, plumber_page, page_number, pdf_path
+                pymupdf_page, plumber_page, page_number, pdf_path, repeated_margin_texts
             )
 
             # ---- Document for the page's ordinary text ----
-            if text_content.strip():
+            if page_number in ocr_pages:
+                documents.append(ocr_pages[page_number])
+            elif text_content.strip():
                 documents.append(
                     Document(
                         page_content=text_content,
