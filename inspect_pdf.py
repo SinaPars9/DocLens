@@ -65,6 +65,35 @@ def find_repeated_margin_texts(pymupdf_doc, min_pages=3, min_ratio=0.5):
     return {text for text, count in counts.items() if count >= threshold}
 
 
+def _reading_order(elements, page_width, gutter=5):
+    """Order (y0, x0, x1, text) blocks: left column then right column when the page has two columns."""
+    mid = page_width / 2
+    by_position = sorted(elements, key=lambda e: (e[0], e[1]))
+    left_count = sum(1 for e in elements if e[2] <= mid + gutter)
+    right_count = sum(1 for e in elements if e[1] >= mid - gutter)
+    if left_count < 3 or right_count < 3:
+        return by_position
+
+    ordered, left, right = [], [], []
+
+    def flush():
+        ordered.extend(sorted(left, key=lambda e: (e[0], e[1])))
+        ordered.extend(sorted(right, key=lambda e: (e[0], e[1])))
+        left.clear()
+        right.clear()
+
+    for e in by_position:
+        if e[2] <= mid + gutter:
+            left.append(e)
+        elif e[1] >= mid - gutter:
+            right.append(e)
+        else:
+            flush()
+            ordered.append(e)
+    flush()
+    return ordered
+
+
 def _with_caption(pymupdf_page, table_bbox, markdown_table, max_gap=60):
     """Prefix a table with the 'Table N' caption block sitting directly above it."""
     tx0, ttop, tx1, _ = table_bbox
@@ -173,10 +202,10 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path, repe
         if belongs_to_table:
             continue
 
-        text_elements.append((y0, x0, text))
+        text_elements.append((y0, x0, x1, text))
 
-    text_elements.sort(key=lambda element: (element[0], element[1]))
-    text_content = "\n\n".join(element[2] for element in text_elements)
+    text_elements = _reading_order(text_elements, pymupdf_page.rect.width)
+    text_content = "\n\n".join(element[3] for element in text_elements)
 
     return text_content, camelot_tables_text
 
