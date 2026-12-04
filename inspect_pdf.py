@@ -35,7 +35,55 @@ def is_table_empty(text: str) -> bool:
     return not bool(re.search(r"[a-zA-Z0-9]", text))
 
 
-def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
+def _normalize_margin_text(text: str) -> str:
+    text = re.sub(r"\s+", " ", text).strip().lower()
+    return re.sub(r"\d+", "#", text)
+
+
+def _is_margin_block(block, page_height, margin_ratio=0.08) -> bool:
+    _, y0, _, y1 = block[:4]
+    return y1 <= page_height * margin_ratio or y0 >= page_height * (1 - margin_ratio)
+
+
+def find_repeated_margin_texts(pymupdf_doc, min_pages=3, min_ratio=0.5):
+    """Find header/footer texts that repeat on most pages (page numbers are ignored)."""
+    n_pages = len(pymupdf_doc)
+    if n_pages < min_pages:
+        return set()
+
+    counts = {}
+    for page in pymupdf_doc:
+        seen = set()
+        for block in page.get_text("blocks"):
+            text = block[4].strip()
+            if text and _is_margin_block(block, page.rect.height):
+                seen.add(_normalize_margin_text(text))
+        for text in seen:
+            counts[text] = counts.get(text, 0) + 1
+
+    threshold = max(min_pages, min_ratio * n_pages)
+    return {text for text, count in counts.items() if count >= threshold}
+
+
+def _with_caption(pymupdf_page, table_bbox, markdown_table, max_gap=60):
+    """Prefix a table with the 'Table N' caption block sitting directly above it."""
+    tx0, ttop, tx1, _ = table_bbox
+    best = None
+    for block in pymupdf_page.get_text("blocks"):
+        text = " ".join(block[4].split())
+        if not re.match(r"Table\s*\d+", text, re.IGNORECASE):
+            continue
+        bx0, _, bx1, by1 = block[:4]
+        gap = ttop - by1
+        if 0 <= gap <= max_gap and bx0 < tx1 and bx1 > tx0:
+            if best is None or gap < best[0]:
+                best = (gap, text)
+    if best is None:
+        return markdown_table
+    return f"{best[1]}\n\n{markdown_table}"
+
+
+def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path, repeated_margin_texts=frozenset()):
     """
     Extract text blocks and tables separately from a single page.
     Uses Camelot for tables (lattice), with pdfplumber as fallback.
@@ -66,10 +114,11 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
                 if is_table_empty(markdown_table):
                     continue
 
-                camelot_tables_text.append(markdown_table)
                 x0, y0, x1, y1 = table._bbox
                 page_height = pymupdf_page.rect.height
-                table_bboxes.append((x0, page_height - y1, x1, page_height - y0))
+                table_bbox = (x0, page_height - y1, x1, page_height - y0)
+                camelot_tables_text.append(_with_caption(pymupdf_page, table_bbox, markdown_table))
+                table_bboxes.append(table_bbox)
     except Exception as e:
         print(f"Camelot failed on page {page_number}: {e}")
 
@@ -97,7 +146,7 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
             if is_table_empty(markdown_table):
                 continue
 
-            camelot_tables_text.append(markdown_table)
+            camelot_tables_text.append(_with_caption(pymupdf_page, table_obj.bbox, markdown_table))
             table_bboxes.append(table_obj.bbox)
 
     text_blocks = pymupdf_page.get_text("blocks")
@@ -108,6 +157,13 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path):
         text = block[4].strip()
 
         if not text:
+            continue
+
+        if (
+            repeated_margin_texts
+            and _is_margin_block(block, pymupdf_page.rect.height)
+            and _normalize_margin_text(text) in repeated_margin_texts
+        ):
             continue
 
         belongs_to_table = any(
@@ -253,13 +309,15 @@ def load_pdf_documents(pdf_path):
         if len(pdf_text) != len(pdf_tables.pages):
             raise ValueError("The PDF readers returned different page counts.")
 
+        repeated_margin_texts = find_repeated_margin_texts(pdf_text)
+
         for page_index in range(len(pdf_text)):
             page_number = page_index + 1
             pymupdf_page = pdf_text[page_index]
             plumber_page = pdf_tables.pages[page_index]
 
             text_content, tables = extract_page_content(
-                pymupdf_page, plumber_page, page_number, pdf_path
+                pymupdf_page, plumber_page, page_number, pdf_path, repeated_margin_texts
             )
 
             # ---- Document for the page's ordinary text ----
