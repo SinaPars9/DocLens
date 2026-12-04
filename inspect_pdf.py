@@ -32,7 +32,7 @@ def block_overlaps_table(block, table_bbox, threshold=0.5):
 
 
 def is_table_empty(text: str) -> bool:
-    return not bool(re.search(r"[a-zA-Z0-9]", text))
+    return not any(ch.isalnum() for ch in text)
 
 
 def _normalize_margin_text(text: str) -> str:
@@ -231,6 +231,15 @@ def needs_ocr(pdf_path: str, min_chars_per_page: int = 50) -> bool:
         return False
 
 
+def sparse_page_numbers(pdf_path: str, min_chars_per_page: int = 50) -> list:
+    try:
+        with pymupdf.open(pdf_path) as doc:
+            return [p.number + 1 for p in doc if len(p.get_text().strip()) < min_chars_per_page]
+    except Exception as e:
+        print(f"[sparse_page_numbers] check failed: {e}")
+        return []
+
+
 def _page_to_text(page) -> str:
     for method_name in ("to_markdown", "to_text"):
         method = getattr(page, method_name, None)
@@ -336,6 +345,19 @@ def load_pdf_documents(pdf_path):
         except Exception as e:
             print(f"[TextLens] Failed, falling back: {e}")
 
+    ocr_pages = {}
+    sparse = sparse_page_numbers(pdf_path)
+    if sparse:
+        try:
+            ocr_pages = {
+                d.metadata["page"]: d
+                for d in _extract_with_textlens(pdf_path)
+                if d.metadata["page"] in sparse
+            }
+            print(f"[TextLens] Per-page OCR for pages: {sorted(ocr_pages)}")
+        except Exception as e:
+            print(f"[TextLens] Per-page OCR failed: {e}")
+
     documents = []
 
     with pymupdf.open(pdf_path) as pdf_text, pdfplumber.open(pdf_path) as pdf_tables:
@@ -355,7 +377,9 @@ def load_pdf_documents(pdf_path):
             )
 
             # ---- Document for the page's ordinary text ----
-            if text_content.strip():
+            if page_number in ocr_pages:
+                documents.append(ocr_pages[page_number])
+            elif text_content.strip():
                 documents.append(
                     Document(
                         page_content=text_content,
