@@ -99,7 +99,10 @@ def load_chunks(
                 table_context = f"Table from page {doc.metadata.get('page', '?')}."
 
             new_metadata = doc.metadata.copy()
-            new_metadata["parent_id"] = str(uuid.uuid4())
+            # Stable id: all rebuilds of the same table must map to the same parent.
+            new_metadata["parent_id"] = (
+                f"table_p{doc.metadata.get('page', '?')}_{doc.metadata.get('table_index', 0)}"
+            )
             new_metadata["parent_text"] = table_text
             new_metadata["raw_text"] = table_text
 
@@ -115,24 +118,30 @@ def load_chunks(
 
             semantic_texts = semantic_chunking(parent_text, embed_model)
 
-            for text in semantic_texts:
-                if len(text) > 50:
-                    if use_llm_context:
-                        chunk_context = generate_chunk_context(parent_text, text)
-                    else:
+            kept_texts = [text for text in semantic_texts if len(text) > 50]
+            if not kept_texts:
+                # A short page (conclusion, references, figure caption) must still
+                # reach retrieval, otherwise it contributes nothing at all.
+                longest = max(semantic_texts, key=len, default="")
+                kept_texts = [longest] if len(longest) >= 15 else []
 
-                        chunk_context = page_header
+            for text in kept_texts:
+                if use_llm_context:
+                    chunk_context = generate_chunk_context(parent_text, text)
+                else:
 
-                    new_metadata = doc.metadata.copy()
-                    new_metadata["parent_id"] = parent_id
-                    new_metadata["parent_text"] = parent_text
-                    new_metadata["raw_text"] = text
+                    chunk_context = page_header
 
-                    combined_text = f"Context: {chunk_context}\n\nChunk: {text}"
+                new_metadata = doc.metadata.copy()
+                new_metadata["parent_id"] = parent_id
+                new_metadata["parent_text"] = parent_text
+                new_metadata["raw_text"] = text
 
-                    new_doc = Document(
-                        page_content=combined_text, metadata=new_metadata
-                    )
-                    all_chunks.append(new_doc)
+                combined_text = f"Context: {chunk_context}\n\nChunk: {text}"
+
+                new_doc = Document(
+                    page_content=combined_text, metadata=new_metadata
+                )
+                all_chunks.append(new_doc)
 
     return all_chunks
