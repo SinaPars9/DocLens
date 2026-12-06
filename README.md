@@ -260,7 +260,7 @@ Before running the project, verify that:
 ## Running the Application
 
 Start the Streamlit interface:
-*Note: The system automatically creates an `llm_cache/` folder to store previous responses. If you want to clear the cache and force the system to fetch fresh answers from the API, simply delete this folder.*
+*Note: The system automatically creates an `llm_cache/` folder to store previous responses. If you want to clear the cache and force the system to fetch fresh answers from the API, simply delete this folder. Answers cached before a change to how parent context is built (e.g. table handling) are not refreshed automatically, so delete `llm_cache/` and the `semantic_cache` collection in `chroma_db/` after such a change.*
 ```bash
 streamlit run app.py
 ```
