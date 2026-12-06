@@ -8,27 +8,64 @@ import re
 from langchain_core.documents import Document
 from textlens import OCR
 
-def block_overlaps_table(block, table_bbox, threshold=0.5):
-    """Check whether a text block substantially overlaps a table."""
-    x0, y0, x1, y1 = block[:4]
-    tx0, ttop, tx1, tbottom = table_bbox
+def _bbox_overlap_ratio(a, b):
+    """Intersection area as a fraction of the smaller of the two boxes."""
+    ax0, ay0, ax1, ay1 = a
+    bx0, by0, bx1, by1 = b
+    iw = max(0.0, min(ax1, bx1) - max(ax0, bx0))
+    ih = max(0.0, min(ay1, by1) - max(ay0, by0))
+    smaller = min(
+        max(0.0, ax1 - ax0) * max(0.0, ay1 - ay0),
+        max(0.0, bx1 - bx0) * max(0.0, by1 - by0),
+    )
+    if smaller <= 0:
+        return 0.0
+    return (iw * ih) / smaller
 
-    block_area = max(0, x1 - x0) * max(0, y1 - y0)
-    if block_area == 0:
-        return False
 
-    intersection_x0 = max(x0, tx0)
-    intersection_y0 = max(y0, ttop)
-    intersection_x1 = min(x1, tx1)
-    intersection_y1 = min(y1, tbottom)
+def _camelot_bbox(table, pymupdf_page):
+    """Camelot's bottom-left bbox -> top-left coordinates, clamped to the page."""
+    x0, y0, x1, y1 = table._bbox
+    rect = pymupdf_page.rect
+    page_height = rect.height
+    bbox = (x0, page_height - y1, x1, page_height - y0)
+    return (
+        min(max(bbox[0], 0.0), rect.width),
+        min(max(bbox[1], 0.0), rect.height),
+        min(max(bbox[2], 0.0), rect.width),
+        min(max(bbox[3], 0.0), rect.height),
+    )
 
-    intersection_width = max(0, intersection_x1 - intersection_x0)
-    intersection_height = max(0, intersection_y1 - intersection_y0)
 
-    intersection_area = intersection_width * intersection_height
-    overlap_ratio = intersection_area / block_area
+def _block_lines_outside_tables(block_dict, table_bboxes, horizontal_overlap=0.5):
+    """Rebuild a text block without the lines that sit inside a table.
 
-    return overlap_ratio >= threshold
+    Only lines whose centre is vertically inside a table AND that are mostly
+    covered by it horizontally are dropped, so the paragraph next to a table
+    survives. Returns (x0, y0, x1, y1, text) or None when nothing is left.
+    """
+    bx0, by0, bx1, by1 = block_dict["bbox"]
+    kept = []
+    for line in block_dict.get("lines", []):
+        lx0, ly0, lx1, ly1 = line["bbox"]
+        centre_y = (ly0 + ly1) / 2
+        line_width = max(lx1 - lx0, 1e-6)
+        inside = False
+        for tx0, ty0, tx1, ty1 in table_bboxes:
+            if not (ty0 <= centre_y <= ty1):
+                continue
+            covered = max(0.0, min(lx1, tx1) - max(lx0, tx0))
+            if covered / line_width >= horizontal_overlap:
+                inside = True
+                break
+        if inside:
+            continue
+        text = "".join(span.get("text", "") for span in line.get("spans", [])).strip()
+        if text:
+            kept.append(text)
+    if not kept:
+        return None
+    return (bx0, by0, bx1, by1, "\n".join(kept))
 
 
 def is_table_empty(text: str) -> bool:
@@ -121,98 +158,114 @@ def extract_page_content(pymupdf_page, plumber_page, page_number, pdf_path, repe
     Extract text blocks and tables separately from a single page.
     Uses Camelot for tables (lattice), with pdfplumber as fallback.
     """
-    camelot_tables_text = []
+    tables_text = []
     table_bboxes = []
+    rejected_regions = []
 
     try:
         tables = camelot.read_pdf(pdf_path, pages=str(page_number), flavor="lattice")  # type: ignore
-        if len(tables) > 0:
-            for table in tables:
-                df = table.df
-                if df.empty or len(df) < 2:
-                    continue
-
-                total_words = sum(
-                    len(str(cell).split()) for row in df.values for cell in row if cell
-                )
-                total_cells = df.size
-                if total_cells > 0 and (total_words / total_cells) > 6:
-                    continue
-
-                df.columns = df.iloc[0]
-                df = df[1:]
-
-                markdown_table = df.to_markdown(index=False)
-
-                if is_table_empty(markdown_table):
-                    continue
-
-                x0, y0, x1, y1 = table._bbox
-                page_height = pymupdf_page.rect.height
-                table_bbox = (x0, page_height - y1, x1, page_height - y0)
-                camelot_tables_text.append(_with_caption(pymupdf_page, table_bbox, markdown_table))
-                table_bboxes.append(table_bbox)
-    except Exception as e:
-        print(f"Camelot failed on page {page_number}: {e}")
-
-    if not camelot_tables_text:
-        table_objects = plumber_page.find_tables()
-        for table_obj in table_objects:
-            raw_table = table_obj.extract()
-            if not raw_table or not raw_table[0] or len(raw_table[0]) < 2:
+        for table in tables:
+            df = table.df
+            if df.empty or len(df) < 2:
                 continue
+
+            table_bbox = _camelot_bbox(table, pymupdf_page)
 
             total_words = sum(
-                len(str(cell).split())
-                for row in raw_table
-                if row
-                for cell in row
-                if cell
+                len(str(cell).split()) for row in df.values for cell in row if cell
             )
-            total_cells = sum(len(row) for row in raw_table if row)
+            total_cells = df.size
             if total_cells > 0 and (total_words / total_cells) > 6:
+                rejected_regions.append(table_bbox)
                 continue
 
-            df = pd.DataFrame(raw_table[1:], columns=raw_table[0])
+            df.columns = df.iloc[0]
+            df = df[1:]
+
             markdown_table = df.to_markdown(index=False)
 
             if is_table_empty(markdown_table):
+                rejected_regions.append(table_bbox)
                 continue
 
-            camelot_tables_text.append(_with_caption(pymupdf_page, table_obj.bbox, markdown_table))
-            table_bboxes.append(table_obj.bbox)
+            tables_text.append(_with_caption(pymupdf_page, table_bbox, markdown_table))
+            table_bboxes.append(table_bbox)
+    except Exception as e:
+        print(f"Camelot failed on page {page_number}: {e}")
 
-    text_blocks = pymupdf_page.get_text("blocks")
+    # pdfplumber also covers the regions Camelot did not accept, so a page where
+    # Camelot found one table does not lose every other table on it.
+    for table_obj in plumber_page.find_tables():
+        table_bbox = tuple(table_obj.bbox)
+        if any(_bbox_overlap_ratio(table_bbox, bbox) > 0.5 for bbox in table_bboxes):
+            continue
+
+        raw_table = table_obj.extract()
+        if not raw_table or not raw_table[0] or len(raw_table[0]) < 2:
+            continue
+
+        # pdfplumber reports the boxes of a diagram as "tables"; require a
+        # table-shaped grid (several populated cells over several rows).
+        populated = [
+            row_index
+            for row_index, row in enumerate(raw_table)
+            for cell in row
+            if cell and str(cell).strip()
+        ]
+        if len(populated) < 4 or len(set(populated)) < 2:
+            continue
+
+        total_words = sum(
+            len(str(cell).split())
+            for row in raw_table
+            if row
+            for cell in row
+            if cell
+        )
+        total_cells = sum(len(row) for row in raw_table if row)
+        # Camelot already found a table here and rejected it for having long
+        # cells; keep it instead of throwing the content away.
+        rescuing = any(
+            _bbox_overlap_ratio(table_bbox, region) > 0.5 for region in rejected_regions
+        )
+        if not rescuing and total_cells > 0 and (total_words / total_cells) > 6:
+            continue
+
+        df = pd.DataFrame(raw_table[1:], columns=raw_table[0])
+        markdown_table = df.to_markdown(index=False)
+
+        if is_table_empty(markdown_table):
+            continue
+
+        tables_text.append(_with_caption(pymupdf_page, table_bbox, markdown_table))
+        table_bboxes.append(table_bbox)
+
     text_elements = []
 
-    for block in text_blocks:
-        x0, y0, x1, y1 = block[:4]
-        text = block[4].strip()
-
-        if not text:
+    for block_dict in pymupdf_page.get_text("dict")["blocks"]:
+        if block_dict.get("type") != 0:
             continue
+
+        parsed = _block_lines_outside_tables(block_dict, table_bboxes)
+        if parsed is None:
+            continue
+
+        bx0, by0, bx1, by1, text = parsed
 
         if (
             repeated_margin_texts
-            and _is_margin_block(block, pymupdf_page.rect.height)
+            and _is_margin_block((bx0, by0, bx1, by1), pymupdf_page.rect.height)
             and _normalize_margin_text(text) in repeated_margin_texts
         ):
             continue
 
-        belongs_to_table = any(
-            block_overlaps_table(block, bbox) for bbox in table_bboxes
-        )
-
-        if belongs_to_table:
-            continue
-
-        text_elements.append((y0, x0, x1, text))
+        text_elements.append((by0, bx0, bx1, text))
 
     text_elements = _reading_order(text_elements, pymupdf_page.rect.width)
     text_content = "\n\n".join(element[3] for element in text_elements)
     text_content = _dehyphenate(text_content)
 
-    return text_content, camelot_tables_text
+    return text_content, tables_text
 
 def needs_ocr(pdf_path: str, min_chars_per_page: int = 50) -> bool:
     try:
