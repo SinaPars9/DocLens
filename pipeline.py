@@ -12,6 +12,33 @@ from semantic_cache import SemanticCache
 from verifier import AnswerVerifier
 
 
+def page_with_tables(collection, metadata: Dict[str, Any], parent_text: str) -> str:
+    if metadata.get("type") != "text":
+        return parent_text
+    source = metadata.get("source_document")
+    page = metadata.get("page")
+    if source is None or page is None:
+        return parent_text
+    found = collection.get(
+        where={
+            "$and": [
+                {"source_document": source},
+                {"page": page},
+                {"type": "table"},
+            ]
+        },
+        include=["metadatas"],
+    )
+    tables = sorted(
+        (m.get("table_index", 0), m.get("parent_text", ""))
+        for m in (found.get("metadatas") or [])
+    )
+    table_texts = [text for _, text in tables if text]
+    if not table_texts:
+        return parent_text
+    return "\n\n".join([parent_text, *table_texts])
+
+
 class RAGPipeline:
     def __init__(self) -> None:
         print("=" * 60)
@@ -100,7 +127,11 @@ class RAGPipeline:
 
                 if unique_id not in parent_ids_seen:
                     parent_ids_seen.add(unique_id)
-                    parent_text = c.get("metadata", {}).get("parent_text", c["text"])
+                    parent_text = page_with_tables(
+                        self.vector_store.collection,
+                        c.get("metadata", {}),
+                        c.get("metadata", {}).get("parent_text", c["text"]),
+                    )
 
                     ui_display_chunks.append(
                         {
@@ -280,7 +311,11 @@ class RAGPipeline:
 
             if unique_id not in parent_ids_seen:
                 parent_ids_seen.add(unique_id)
-                parent_text = c.get("metadata", {}).get("parent_text", c["text"])
+                parent_text = page_with_tables(
+                    self.vector_store.collection,
+                    c.get("metadata", {}),
+                    c.get("metadata", {}).get("parent_text", c["text"]),
+                )
 
                 generation_chunks.append(
                     {"text": parent_text, "metadata": c.get("metadata", {})}
