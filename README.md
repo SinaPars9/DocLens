@@ -138,11 +138,11 @@ linkStyle default stroke:#f59e0b,stroke-width:2px;
 - **Balanced Multi-Document Retrieval:** Applies per-document quotas and deduplication, guaranteeing that each selected document contributes at least one chunk to the final context, while filtering out low-scoring noise.
 - **Streaming Responses:** Built with Streamlit, generating answers token-by-token for a ChatGPT-like experience.
 - **Hybrid LLM Strategy:** Uses `gpt-6-luna` for cost-effective query rewriting, and `Claude Haiku 5.5` for final generation to ensure accurate math reasoning and strict adherence to context.
-- **Deterministic Answer Verification:** A zero-dependency, pure-Python verifier (`verifier.py`) that acts as a strict auditor. It normalizes numbers, extracts operands for mathematical exceptions, and mathematically proves if the LLM's answer is grounded, calculated, or hallucinated. It automatically ignores page numbers and headings to prevent false positives.
+- **Deterministic Answer Verification:** A zero-dependency, pure-Python verifier (`verifier.py`) that audits the answer's **numeric claims**. It normalizes numbers (`2.4 million`, `(1,234)`, years vs quantities, markdown table rows), checks stated arithmetic, and labels each claim `✅ Verified`, `✅ Calculated`, `🧮 Partially Supported`, `⚠️ Contradicted`, `❌ Hallucination`, or `✅ No numeric claim`. It is judged against the same parent pages and page tables the model received, so a table that reached the answer is never invisible to it. Qualitative sentences are reported as "No numeric claim" rather than verified.
 - **Intelligent Abstention Layer:** To save API costs and prevent hallucinations, the pipeline checks the absolute score of the top-ranked chunk. If the highest-scoring chunk falls below a strict irrelevance threshold, the system immediately abstains from calling the LLM.
 
 ### 🛡️ UI & Human-in-the-Loop (HITL)
-- **Advanced Deterministic Verifier:** A pure-Python layer that audits LLM responses sentence-by-sentence. It classifies claims into `✅ Verified`, `✅ Calculated`, `🧮 Partially Supported` (some numbers found), `⚠️ Contradicted` (directionality error), or `❌ Hallucination`.
+- **Advanced Deterministic Verifier:** A pure-Python layer that audits the LLM's response claim-by-claim, on the same parent context the generator saw. Each markdown table row is checked on its own, the tolerance is half a unit in the last printed digit, and claims are classified as `✅ Verified`, `✅ Calculated`, `🧮 Partially Supported` (some numbers found), `⚠️ Contradicted` (directionality error), `❌ Hallucination`, or `✅ No numeric claim` (nothing numeric to check).
 - **Feedback Logging:** If the user flags a claim with a 👎, the system logs the query, the source snippet, and the user's reason into a local `feedback_log.json` file, building a "Golden Dataset" for future fine-tuning.
 - **Developer Mode Toggle:** Hides the verification panel and exposes internal query-rewriting steps (Query Inspector) for researchers and developers.
 - **Smart UI Controls:** Includes a sidebar toggle button fix, instant toast notifications for scope changes, and a confirmation dialog to prevent accidental data loss when changing files.
@@ -161,7 +161,7 @@ linkStyle default stroke:#f59e0b,stroke-width:2px;
 3. **Balanced Hybrid Retrieval:** Fetches candidates using Vector Search and BM25, filtered by `source_document`. For multi-document queries, applies per-document quotas to ensure fair representation.
 4. **Fusion & Smart Reranking:** Combines results using RRF and scores them with a local Cross-Encoder. Guarantees the top chunk from each selected document survives the compression filter.
 5. **Generation (Parent-Chunking):** Deduplicates the top-ranked child chunks by their `parent_id` and sends only the full Parent pages to Claude Haiku 5.5. Each parent page also includes its page's tables, unless a table is already among the top chunks.
-6. **Deterministic Verification:** Post-generation, a rule-based Python layer audits the LLM's answer sentence-by-sentence.
+6. **Deterministic Verification:** Post-generation, a rule-based Python layer audits the LLM's answer claim-by-claim against the same parent pages and page tables that were sent to the generator.
 
 ---
 
