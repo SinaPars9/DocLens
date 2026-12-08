@@ -357,6 +357,19 @@ class AnswerVerifier:
     # Source matching
     # ------------------------------------------------------------------
 
+    _FROM_TO = re.compile(r"(?i)\bfrom\s+([^;]+?)\s+to\s+([^;]+)")
+
+    def _direction_pair(self, sentence: str) -> Optional[Tuple[float, float]]:
+        """Only an explicit "from A to B" gives an ordered pair to compare."""
+        match = self._FROM_TO.search(sentence)
+        if not match:
+            return None
+        before = self._extract_numbers(match.group(1))
+        after = self._extract_numbers(match.group(2))
+        if before and after:
+            return before[0], after[0]
+        return None
+
     def _find_source_snippet(
         self, sentence: str, chunks: List[Dict[str, Any]]
     ) -> Optional[str]:
@@ -499,14 +512,21 @@ class AnswerVerifier:
                     details = "Calculated numbers do not match any source operands."
 
             else:
-                if len(sent_nums) >= 2 and (has_increase or has_decrease):
-                    n1, n2 = sent_nums[0], sent_nums[1]
+                direction_pair = self._direction_pair(sent)
+                if direction_pair and (has_increase or has_decrease):
+                    n1, n2 = direction_pair
                     if has_increase and n2 < n1:
                         status = "⚠️ Contradicted"
                         details = f"Claimed increase, but {n2} is less than {n1}."
                     elif has_decrease and n2 > n1:
                         status = "⚠️ Contradicted"
                         details = f"Claimed decrease, but {n2} is greater than {n1}."
+                    elif all(
+                        any(self._close(n, sn) for sn in source_numbers)
+                        for n in sent_nums
+                    ):
+                        status = "✅ Verified"
+                        details = "Numbers and direction match the source."
                     elif source_snippet:
                         status = "✅ Verified"
                         details = "Numbers match the source exactly."
@@ -516,9 +536,8 @@ class AnswerVerifier:
 
                 elif source_snippet:
                     if len(sent_nums) > 1:
-                        snippet_nums = self._extract_numbers(source_snippet)
                         all_found = all(
-                            any(abs(n - sn) < 0.0001 for sn in snippet_nums)
+                            any(self._close(n, sn) for sn in source_numbers)
                             for n in sent_nums
                         )
                         if all_found:
