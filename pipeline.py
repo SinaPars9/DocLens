@@ -1,6 +1,6 @@
 import hashlib
 import os
-from typing import Optional, List, Dict, Any, Generator, cast
+from typing import Optional, List, Dict, Any, Generator, Tuple, cast
 
 from vector_store import VectorStore
 from retriever import Retriever
@@ -49,6 +49,57 @@ def page_with_tables(
     if not table_texts:
         return parent_text
     return "\n\n".join([parent_text, *table_texts])
+
+
+def build_generation_context(
+    chunks: List[Dict[str, Any]], collection
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Build the parent-level context the generator sees, plus the UI cards.
+
+    Returns (generation_chunks, ui_display_chunks). Both the main and the cache
+    path use it so the verifier is judged on the same text the model received.
+    """
+    parent_ids_seen = set()
+    generation_chunks: List[Dict[str, Any]] = []
+    ui_display_chunks: List[Dict[str, Any]] = []
+    shown_tables = table_keys(chunks)
+
+    for c in chunks:
+        pid = c.get("metadata", {}).get("parent_id")
+        unique_id = pid if pid else c.get("id", id(c))
+
+        if unique_id in parent_ids_seen:
+            continue
+        parent_ids_seen.add(unique_id)
+
+        parent_text = page_with_tables(
+            collection,
+            c.get("metadata", {}),
+            c.get("metadata", {}).get("parent_text", c["text"]),
+            shown_tables,
+        )
+
+        generation_chunks.append(
+            {"text": parent_text, "metadata": c.get("metadata", {})}
+        )
+        ui_display_chunks.append(
+            {
+                "text": parent_text,
+                "metadata": c.get("metadata", {}),
+                "rerank_score": c.get("rerank_score", 0.0),
+                "child_count": (
+                    sum(
+                        1
+                        for fc in chunks
+                        if fc.get("metadata", {}).get("parent_id") == pid
+                    )
+                    if pid
+                    else 1
+                ),
+            }
+        )
+
+    return generation_chunks, ui_display_chunks
 
 
 class RAGPipeline:
@@ -130,45 +181,15 @@ class RAGPipeline:
         if cached_result:
             cached_answer, cached_chunks = cached_result
 
-            parent_ids_seen = set()
-            ui_display_chunks = []
-            shown_tables = table_keys(cached_chunks)
-
-            for c in cached_chunks:
-                pid = c.get("metadata", {}).get("parent_id")
-                unique_id = pid if pid else c.get("id", id(c))
-
-                if unique_id not in parent_ids_seen:
-                    parent_ids_seen.add(unique_id)
-                    parent_text = page_with_tables(
-                        self.vector_store.collection,
-                        c.get("metadata", {}),
-                        c.get("metadata", {}).get("parent_text", c["text"]),
-                        shown_tables,
-                    )
-
-                    ui_display_chunks.append(
-                        {
-                            "text": parent_text,
-                            "metadata": c.get("metadata", {}),
-                            "rerank_score": c.get("rerank_score", 0.0),
-                            "child_count": (
-                                sum(
-                                    1
-                                    for fc in cached_chunks
-                                    if fc.get("metadata", {}).get("parent_id") == pid
-                                )
-                                if pid
-                                else 1
-                            ),
-                        }
-                    )
+            generation_chunks, ui_display_chunks = build_generation_context(
+                cached_chunks, self.vector_store.collection
+            )
 
             yield {"type": "chunks", "chunks": ui_display_chunks}
             yield {"type": "text", "content": cached_answer}
 
             verification_result = self.verifier.verify_answer(
-                cached_answer, cached_chunks
+                cached_answer, generation_chunks
             )
             yield {"type": "verification", "data": verification_result}
             return
@@ -315,43 +336,9 @@ class RAGPipeline:
                     "[Context Compression] All chunks below threshold. Kept top 3 as fallback."
                 )
 
-        parent_ids_seen = set()
-        generation_chunks = []
-        ui_display_chunks = []
-        shown_tables = table_keys(filtered_chunks)
-
-        for c in filtered_chunks:
-            pid = c.get("metadata", {}).get("parent_id")
-            unique_id = pid if pid else c.get("id", id(c))
-
-            if unique_id not in parent_ids_seen:
-                parent_ids_seen.add(unique_id)
-                parent_text = page_with_tables(
-                    self.vector_store.collection,
-                    c.get("metadata", {}),
-                    c.get("metadata", {}).get("parent_text", c["text"]),
-                    shown_tables,
-                )
-
-                generation_chunks.append(
-                    {"text": parent_text, "metadata": c.get("metadata", {})}
-                )
-                ui_display_chunks.append(
-                    {
-                        "text": parent_text,
-                        "metadata": c.get("metadata", {}),
-                        "rerank_score": c.get("rerank_score", 0.0),
-                        "child_count": (
-                            sum(
-                                1
-                                for fc in filtered_chunks
-                                if fc.get("metadata", {}).get("parent_id") == pid
-                            )
-                            if pid
-                            else 1
-                        ),
-                    }
-                )
+        generation_chunks, ui_display_chunks = build_generation_context(
+            filtered_chunks, self.vector_store.collection
+        )
 
         yield {"type": "chunks", "chunks": ui_display_chunks}
 
@@ -374,6 +361,6 @@ class RAGPipeline:
             base_document_id=self.document_id,
         )
         verification_result = self.verifier.verify_answer(
-            full_response, filtered_chunks
+            full_response, generation_chunks
         )
         yield {"type": "verification", "data": verification_result}

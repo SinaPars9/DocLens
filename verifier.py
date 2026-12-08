@@ -15,8 +15,15 @@ class AnswerVerifier:
             r"multiply|multiplied|times|divide|divided|division|quotient|plus|minus|product|calculated|computed|derived|"
             r"rate|ratio|margin|percentage|percent|proportion|fraction|"
             r"compare[ds]?|comparison|roughly|approximately|approx"
-            r")\b|[\+\-\*\/\÷\=\×]",
+            r")\b|(?<=\d)\s*[\+\-\*\/\÷\=\×]\s*(?=\d)",
             re.IGNORECASE,
+        )
+        # An operation must be stated for a value to be called "derived":
+        # symbolic arithmetic, or a word like "plus"/"divided by".
+        self.operation_pattern: re.Pattern[str] = re.compile(
+            r"(?i)\b(?:sum|difference|product|ratio|average|mean|divided|"
+            r"multiplied|plus|minus|times)\b"
+            r"|(?<=\d)\s*[+\-*/÷×=]\s*(?=\d)"
         )
         self.increase_pattern: re.Pattern[str] = re.compile(
             r"\b(increase[ds]?|rise|risen|rose|grew|growth|grow|up|higher|gain(?:ed)?|surge[ds]?)\b",
@@ -77,23 +84,97 @@ class AnswerVerifier:
         except ValueError:
             return None
 
+    _YEAR_CONTEXT_BEFORE = re.compile(
+        r"(?i)\b(?:in|for|since|by|during|throughout|fiscal|year|fy|cy|ended|of|as\s+of)\s*$"
+    )
+    _YEAR_CONTEXT_AFTER = re.compile(
+        r"(?i)^\s*(?:fiscal\s+year|fy|year|annual|report|results?)\b"
+    )
+
+    def _is_year_context(self, text: str, start: int, end: int) -> bool:
+        before = text[max(0, start - 16) : start]
+        after = text[end : end + 14]
+        return bool(
+            self._YEAR_CONTEXT_BEFORE.search(before)
+            or self._YEAR_CONTEXT_AFTER.search(after)
+        )
+
+    _SCALE_WORDS = {
+        "thousand": 1e3,
+        "million": 1e6,
+        "mn": 1e6,
+        "billion": 1e9,
+        "bn": 1e9,
+    }
+
+    def _normalize_scale_words(self, text: str) -> str:
+        """Turn "2.4 million" into a plain number so it can be compared."""
+
+        def repl(match: re.Match[str]) -> str:
+            value = float(match.group(1).replace(",", ""))
+            scaled = value * self._SCALE_WORDS[match.group(2).lower()]
+            if scaled == int(scaled):
+                return f"{scaled:,.0f}"
+            return f"{scaled:.6f}".rstrip("0").rstrip(".")
+
+        return re.sub(
+            r"(?i)\b(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion|mn|bn)\b",
+            repl,
+            text,
+        )
+
     def _extract_numbers(self, text: str) -> List[float]:
+        text = self._normalize_scale_words(text)
         cleaned_text = re.sub(
             r"(?i)\b(page|table|figure|section|chapter|appendix)\s*\d+", "", text
         )
         nums: List[float] = []
         for m in self.number_pattern.finditer(cleaned_text):
             val = self._normalize_number(m.group())
-            if val is not None:
-                if 1900 <= val <= 2099 and val == int(val):
+            if val is None:
+                continue
+            # A plain 4-digit integer in a year phrase is a date, not a quantity.
+            # Outside year context it is a real number ("1,950 units in 2025").
+            if 1900 <= val <= 2099 and val == int(val):
+                if self._is_year_context(cleaned_text, m.start(), m.end()):
                     continue
-                nums.append(val)
+            nums.append(val)
         return nums
 
+    # ------------------------------------------------------------------
+    # Chunk text
+    # ------------------------------------------------------------------
+
+    # A chunk's page_content is "Context: <LLM-generated summary>\n\nChunk: <body>"
+    # (or "Table Data:" for tables). The LLM summary is not document evidence, so
+    # it must never be counted as source numbers or quoted as a source snippet.
+    _CONTEXT_PREFIX = re.compile(
+        r"\A\s*Context:.*?\n\s*\n(?:Chunk: |Table Data:\n)", re.DOTALL
+    )
+
+    def _chunk_text(self, chunk: Dict[str, Any]) -> str:
+        text = str(chunk.get("text", ""))
+        stripped = self._CONTEXT_PREFIX.sub("", text, count=1)
+        if stripped.strip():
+            return stripped
+        metadata = chunk.get("metadata") or {}
+        return str(metadata.get("raw_text") or "")
+
     @staticmethod
-    def _close(a: float, b: float) -> bool:
-        """Compare with a small tolerance to allow rounding (e.g. 14.3% vs 14.2857%)."""
-        return abs(a - b) <= max(0.01, abs(b) * 0.005)
+    def _half_unit(value: float) -> float:
+        """Half a unit in the last printed digit of a value (14.3 -> 0.05)."""
+        text = f"{value:.12f}".rstrip("0")
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        return 0.5 * (10 ** -decimals)
+
+    @classmethod
+    def _close(cls, a: float, b: float) -> bool:
+        """Tolerance is half a unit in the last printed digit, not a percentage.
+
+        A 0.5% relative tolerance accepted £2,405,000 for £2,400,000; that is a
+        different number and must not be called a match.
+        """
+        return abs(a - b) <= max(1e-9, cls._half_unit(a), cls._half_unit(b))
 
     @staticmethod
     def _format_number(value: float) -> str:
@@ -233,7 +314,7 @@ class AnswerVerifier:
     def _source_numbers(self, chunks: List[Dict[str, Any]]) -> List[float]:
         numbers: List[float] = []
         for chunk in chunks:
-            numbers.extend(self._extract_numbers(str(chunk.get("text", ""))))
+            numbers.extend(self._extract_numbers(self._chunk_text(chunk)))
         return numbers
 
     def _find_derivation(
@@ -286,7 +367,7 @@ class AnswerVerifier:
         best_score = -1
 
         for chunk in chunks:
-            text = str(chunk.get("text", ""))
+            text = self._chunk_text(chunk)
             chunk_nums = self._extract_numbers(text)
             chunk_words = set(re.findall(r"\b[a-zA-Z]{4,}\b", text.lower()))
 
@@ -316,6 +397,46 @@ class AnswerVerifier:
         return None
 
     # ------------------------------------------------------------------
+    # Claim splitting
+    # ------------------------------------------------------------------
+
+    _SEPARATOR_ROW = re.compile(r"\A\|?[\s:|\-]*\-[\s:|\-]*\|?\Z")
+
+    def _split_claims(self, answer: str) -> List[str]:
+        """Split prose into sentences, but verify each markdown table row alone.
+
+        A separator row (|:---|---:|) is pure formatting and never a claim.
+        """
+        claims: List[str] = []
+        buffer: List[str] = []
+
+        def flush() -> None:
+            if not buffer:
+                return
+            text = " ".join(buffer).strip()
+            buffer.clear()
+            for sentence in re.split(r"(?<=[.!?])\s+", text):
+                sentence = sentence.strip()
+                if len(sentence) > 10:
+                    claims.append(sentence)
+
+        for line in answer.splitlines():
+            stripped = line.strip()
+            if not stripped:
+                flush()
+                continue
+            if stripped.startswith("|"):
+                if self._SEPARATOR_ROW.match(stripped):
+                    continue
+                flush()
+                if len(stripped) > 10:
+                    claims.append(stripped)
+            else:
+                buffer.append(stripped)
+        flush()
+        return claims
+
+    # ------------------------------------------------------------------
     # Main verification
     # ------------------------------------------------------------------
 
@@ -323,15 +444,14 @@ class AnswerVerifier:
         self, answer: str, chunks: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
         claims: List[Dict[str, Any]] = []
-        sentences = [
-            s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if len(s.strip()) > 10
-        ]
+        sentences = self._split_claims(answer)
 
         source_numbers = self._source_numbers(chunks)
 
         for sent in sentences:
             sent_nums = self._extract_numbers(sent)
             has_math_word = bool(self.math_words_pattern.search(sent))
+            has_operation = bool(self.operation_pattern.search(sent))
             has_increase = bool(self.increase_pattern.search(sent))
             has_decrease = bool(self.decrease_pattern.search(sent))
 
@@ -341,9 +461,10 @@ class AnswerVerifier:
             status = "⚠️ Check Manually"
             details = "Semantic check needed."
 
-            if not sent_nums and not has_math_word:
-                status = "✅ Grounded"
-                details = "No specific numerical claims to verify."
+            if not sent_nums:
+                # A math word ("total", "margin") is not a numeric claim on its own.
+                status = "✅ No numeric claim"
+                details = "This sentence contains no numbers, so nothing numeric was checked."
 
             elif equations:
                 status, details = self._verify_equations(equations)
@@ -357,7 +478,11 @@ class AnswerVerifier:
                     status = "✅ Verified"
                     details = "Numbers match the source exactly."
                 elif sent_nums:
-                    derivation = self._find_derivation(sent_nums[-1], chunks)
+                    derivation = (
+                        self._find_derivation(sent_nums[-1], chunks)
+                        if has_operation
+                        else None
+                    )
                     if derivation:
                         status = "✅ Calculated (Verified Operands)"
                         details = (
@@ -400,7 +525,11 @@ class AnswerVerifier:
                             status = "✅ Verified"
                             details = "All numbers match the source exactly."
                         else:
-                            derivation = self._find_derivation(sent_nums[-1], chunks)
+                            derivation = (
+                                self._find_derivation(sent_nums[-1], chunks)
+                                if has_operation
+                                else None
+                            )
                             if derivation:
                                 status = "✅ Calculated (Verified Operands)"
                                 details = (
@@ -419,7 +548,11 @@ class AnswerVerifier:
                             status = "✅ Verified"
                             details = "Numbers match the source exactly."
                         else:
-                            derivation = self._find_derivation(only_number, chunks)
+                            derivation = (
+                                self._find_derivation(only_number, chunks)
+                                if has_operation
+                                else None
+                            )
                             if derivation:
                                 status = "✅ Calculated (Verified Operands)"
                                 details = (
@@ -436,7 +569,7 @@ class AnswerVerifier:
                 else:
                     derivation = (
                         self._find_derivation(sent_nums[-1], chunks)
-                        if sent_nums
+                        if sent_nums and has_operation
                         else None
                     )
                     if derivation:
