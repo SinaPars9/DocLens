@@ -218,7 +218,11 @@ def save_feedback(
 
 
 def render_feedback_buttons(
-    claim: Dict[str, Any], question: str, msg_idx: int, claim_idx: int
+    claim: Dict[str, Any],
+    question: str,
+    msg_idx: int,
+    claim_idx: int,
+    compact: bool = False,
 ) -> None:
     state_key = f"feedback_state_{msg_idx}_{claim_idx}"
 
@@ -226,24 +230,44 @@ def render_feedback_buttons(
         st.session_state[state_key] = "idle"
 
     if st.session_state[state_key] == "idle":
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button(
-                "👍 Correct",
-                key=f"correct_{msg_idx}_{claim_idx}",
-                use_container_width=True,
-            ):
-                save_feedback(question, claim, "Correct")
-                st.session_state[state_key] = "done"
-                st.rerun()
-        with col2:
-            if st.button(
-                "👎 Incorrect",
-                key=f"incorrect_{msg_idx}_{claim_idx}",
-                use_container_width=True,
-            ):
-                st.session_state[state_key] = "asking_reason"
-                st.rerun()
+        if compact:
+            with st.container(horizontal=True):
+                if st.button(
+                    "👍",
+                    key=f"correct_{msg_idx}_{claim_idx}",
+                    help="This claim is correct",
+                    width="content",
+                ):
+                    save_feedback(question, claim, "Correct")
+                    st.session_state[state_key] = "done"
+                    st.rerun()
+                if st.button(
+                    "👎",
+                    key=f"incorrect_{msg_idx}_{claim_idx}",
+                    help="This claim is incorrect",
+                    width="content",
+                ):
+                    st.session_state[state_key] = "asking_reason"
+                    st.rerun()
+        else:
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(
+                    "👍 Correct",
+                    key=f"correct_{msg_idx}_{claim_idx}",
+                    width="stretch",
+                ):
+                    save_feedback(question, claim, "Correct")
+                    st.session_state[state_key] = "done"
+                    st.rerun()
+            with col2:
+                if st.button(
+                    "👎 Incorrect",
+                    key=f"incorrect_{msg_idx}_{claim_idx}",
+                    width="stretch",
+                ):
+                    st.session_state[state_key] = "asking_reason"
+                    st.rerun()
 
     elif st.session_state[state_key] == "asking_reason":
         reason = st.text_input(
@@ -255,7 +279,7 @@ def render_feedback_buttons(
                 "Submit",
                 key=f"submit_{msg_idx}_{claim_idx}",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
             ):
                 if reason.strip():
                     save_feedback(question, claim, "Incorrect", reason)
@@ -265,13 +289,18 @@ def render_feedback_buttons(
                     st.warning("Please enter a reason.")
         with col2:
             if st.button(
-                "Cancel", key=f"cancel_{msg_idx}_{claim_idx}", use_container_width=True
+                "Cancel",
+                key=f"cancel_{msg_idx}_{claim_idx}",
+                width="stretch",
             ):
                 st.session_state[state_key] = "idle"
                 st.rerun()
 
     elif st.session_state[state_key] == "done":
-        st.success("✅ Feedback saved to Golden Dataset.")
+        if compact:
+            st.caption("✅ Feedback saved.")
+        else:
+            st.success("✅ Feedback saved to Golden Dataset.")
 
 
 def render_verification_ui(
@@ -301,29 +330,33 @@ def render_verification_ui(
         return
 
     claims = v_data["claims"]
-    verified_count = sum(1 for c in claims if "✅" in c.get("status", ""))
-    error_count = len(claims) - verified_count
-    is_fully_verified = v_data.get("is_fully_verified", True)
+    issue_claims = [(i, c) for i, c in enumerate(claims) if "✅" not in c.get("status", "")]
+    verified_claims = [(i, c) for i, c in enumerate(claims) if "✅" in c.get("status", "")]
 
     expander_title = (
-        f"🛡️ Verify Answer & Sources ({verified_count} Verified, {error_count} Issues)"
+        f"🛡️ Verify answer — {len(verified_claims)} verified, "
+        f"{len(issue_claims)} to review"
     )
 
-    with st.expander(expander_title, expanded=not is_fully_verified):
-        if is_fully_verified:
-            st.success(
-                "All claims and numbers are verified against the source documents."
-            )
+    with st.expander(expander_title, expanded=False, type="compact"):
+        counts = [
+            ("❌", sum(1 for c in claims if "❌" in c.get("status", ""))),
+            ("⚠️", sum(1 for c in claims if "⚠️" in c.get("status", ""))),
+            ("🧮", sum(1 for c in claims if "🧮" in c.get("status", ""))),
+            ("✅", len(verified_claims)),
+        ]
+        st.caption(" · ".join(f"{emoji} {count}" for emoji, count in counts if count))
 
-        for idx, claim in enumerate(claims):
+        if not issue_claims:
+            st.success("All numeric claims match the retrieved source text.")
+
+        for pos, (idx, claim) in enumerate(issue_claims):
             status = claim.get("status", "")
             sentence = claim.get("sentence", "")
             source = claim.get("source_snippet", "")
             details = claim.get("details", "")
 
-            if "✅" in status:
-                st.success(f"**{status}** — {sentence}")
-            elif "❌" in status:
+            if "❌" in status:
                 st.error(f"**{status}** — {sentence}")
             else:
                 st.warning(f"**{status}** — {sentence}")
@@ -331,7 +364,20 @@ def render_verification_ui(
             st.markdown(f"> **Source:** *{source}*")
             st.caption(f"Reasoning: {details}")
             render_feedback_buttons(claim, question, msg_idx, idx)
-            st.divider()
+            if pos < len(issue_claims) - 1:
+                st.divider()
+
+        if verified_claims:
+            with st.expander(
+                f"✅ Show {len(verified_claims)} verified claims",
+                expanded=False,
+                type="compact",
+            ):
+                for idx, claim in verified_claims:
+                    st.markdown(
+                        f"- **{claim.get('status', '')}** — {claim.get('sentence', '')}"
+                    )
+                    render_feedback_buttons(claim, question, msg_idx, idx, compact=True)
 
 
 def on_scope_change():
