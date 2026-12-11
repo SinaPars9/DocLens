@@ -11,6 +11,9 @@ from contextualizer import generate_chunk_context
 from config import (
     SEMANTIC_BUFFER_SIZE,
     SEMANTIC_THRESHOLD_PERCENTILE,
+    SEMANTIC_ABSOLUTE_DISTANCE,
+    MIN_CHUNK_CHARS,
+    SEMANTIC_CHUNK_OVERLAP_SENTENCES,
     FALLBACK_CHUNK_SIZE,
     FALLBACK_CHUNK_OVERLAP,
 )
@@ -27,11 +30,40 @@ def _split_sentences(text: str) -> List[str]:
     return [s.strip() for s in sentences if s.strip()]
 
 
+def _merge_short_groups(groups: List[List[str]], min_chars: int) -> List[List[str]]:
+    """Merge sentence groups that are too small to be a useful chunk.
+
+    A two-sentence conclusion or a one-line caption used to become its own
+    chunk and then get dropped by the 50-char filter, so that page contributed
+    nothing to retrieval. Short groups now join a neighbour instead.
+    """
+    merged: List[List[str]] = []
+    for group in groups:
+        if merged and len(" ".join(group)) < min_chars:
+            merged[-1].extend(group)
+        else:
+            merged.append(list(group))
+    if len(merged) > 1 and len(" ".join(merged[0])) < min_chars:
+        merged[1] = merged[0] + merged[1]
+        merged.pop(0)
+    return merged
+
+
+def _with_overlap(groups: List[List[str]], n: int) -> List[List[str]]:
+    """Repeat the last `n` sentences of the previous group, so a sentence cut by
+    a boundary is still readable from either side."""
+    if n <= 0:
+        return groups
+    return [
+        (groups[i - 1][-n:] if i else []) + group for i, group in enumerate(groups)
+    ]
+
+
 def semantic_chunking(text: str, embed_model: Embeddings) -> List[str]:
 
     sentences = _split_sentences(text)
     if len(sentences) <= SEMANTIC_BUFFER_SIZE:
-        return [text]
+        return [text.strip()]
 
     windows = []
     for i in range(0, len(sentences), SEMANTIC_BUFFER_SIZE):
@@ -45,30 +77,37 @@ def semantic_chunking(text: str, embed_model: Embeddings) -> List[str]:
         distances.append(1 - sim)
 
     if not distances:
-        return [text]
+        return [text.strip()]
 
-    threshold = np.percentile(distances, SEMANTIC_THRESHOLD_PERCENTILE)
-    breakpoints = [i for i, d in enumerate(distances) if d > threshold]
+    # Break at a topic shift: the top of this page's own distances, but never
+    # below a floor measured on the eval PDFs (adjacent windows sit at 0.42-0.92
+    # distance for this embedding model, p70 = 0.72, p95 = 0.87), so a page whose
+    # windows are uniformly similar still stays in one piece.
+    threshold = max(
+        np.percentile(distances, SEMANTIC_THRESHOLD_PERCENTILE),
+        SEMANTIC_ABSOLUTE_DISTANCE,
+    )
 
-    chunks = []
+    groups: List[List[str]] = []
     start_idx = 0
-    for bp in breakpoints:
-        end_idx = (bp + 1) * SEMANTIC_BUFFER_SIZE
-        chunk_text = " ".join(sentences[start_idx:end_idx]).strip()
-        if chunk_text:
-            chunks.append(chunk_text)
-        start_idx = end_idx
+    for i, distance in enumerate(distances):
+        if distance > threshold:
+            end_idx = (i + 1) * SEMANTIC_BUFFER_SIZE
+            groups.append(sentences[start_idx:end_idx])
+            start_idx = end_idx
+    groups.append(sentences[start_idx:])
+    groups = [g for g in groups if g]
 
-    chunk_text = " ".join(sentences[start_idx:]).strip()
-    if chunk_text:
-        chunks.append(chunk_text)
+    groups = _merge_short_groups(groups, MIN_CHUNK_CHARS)
+    groups = _with_overlap(groups, SEMANTIC_CHUNK_OVERLAP_SENTENCES)
 
     final_chunks = []
-    for c in chunks:
-        if len(c) > FALLBACK_CHUNK_SIZE:
-            final_chunks.extend(fallback_splitter.split_text(c))
+    for group in groups:
+        chunk_text = " ".join(group).strip()
+        if len(chunk_text) > FALLBACK_CHUNK_SIZE:
+            final_chunks.extend(fallback_splitter.split_text(chunk_text))
         else:
-            final_chunks.append(c)
+            final_chunks.append(chunk_text)
 
     return final_chunks
 
