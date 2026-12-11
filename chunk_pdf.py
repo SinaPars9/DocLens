@@ -1,6 +1,7 @@
+import hashlib
 import re
-import uuid
-from typing import Optional, List, Dict, Any
+from pathlib import Path
+from typing import Optional, List, Dict, Any, Tuple
 import numpy as np
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -72,39 +73,71 @@ def semantic_chunking(text: str, embed_model: Embeddings) -> List[str]:
     return final_chunks
 
 
+def _document_key(pdf_path: str) -> str:
+    """Parent ids must be the same on every rebuild of the same file.
+
+    The key is derived from the file content, so renaming the PDF (or the
+    ``temp_`` prefix the UI adds) does not move a chunk to a new parent.
+    """
+    path = Path(pdf_path)
+    if not path.is_file():
+        return hashlib.md5(str(pdf_path).encode()).hexdigest()[:8]
+    hasher = hashlib.md5()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            hasher.update(block)
+    return hasher.hexdigest()[:8]
+
+
 def load_chunks(
     pdf_path: str,
     embed_model: Optional[Embeddings] = None,
     use_llm_context: bool = True,
 ) -> List[Document]:
+    chunks, _parents = load_chunks_with_parents(
+        pdf_path, embed_model=embed_model, use_llm_context=use_llm_context
+    )
+    return chunks
+
+
+def load_chunks_with_parents(
+    pdf_path: str,
+    embed_model: Optional[Embeddings] = None,
+    use_llm_context: bool = True,
+) -> Tuple[List[Document], Dict[str, str]]:
+    """Return the child chunks and the parent text of each ``parent_id``.
+
+    Parent text is returned once per parent instead of being copied into every
+    child's metadata, which used to make metadata ~4x heavier than the text the
+    embeddings were built from.
+    """
     documents = load_pdf_documents(pdf_path)
 
     if embed_model is None:
         embed_model = Embeddings()
 
-    all_chunks = []
+    doc_key = _document_key(pdf_path)
+    all_chunks: List[Document] = []
+    parents: Dict[str, str] = {}
 
     for doc in documents:
+        page = doc.metadata.get("page", "?")
         if doc.metadata.get("type") == "table":
             table_text = doc.page_content
-            doc_context_for_table = (
-                f"Document page {doc.metadata.get('page', '?')} contains tables."
-            )
+            doc_context_for_table = f"Document page {page} contains tables."
 
             if use_llm_context:
                 table_context = generate_chunk_context(
                     doc_context_for_table, table_text
                 )
             else:
-                table_context = f"Table from page {doc.metadata.get('page', '?')}."
+                table_context = f"Table from page {page}."
 
+            parent_id = f"{doc_key}_table_p{page}_{doc.metadata.get('table_index', 0)}"
             new_metadata = doc.metadata.copy()
-            # Stable id: all rebuilds of the same table must map to the same parent.
-            new_metadata["parent_id"] = (
-                f"table_p{doc.metadata.get('page', '?')}_{doc.metadata.get('table_index', 0)}"
-            )
-            new_metadata["parent_text"] = table_text
+            new_metadata["parent_id"] = parent_id
             new_metadata["raw_text"] = table_text
+            parents[parent_id] = table_text
 
             combined_text = f"Context: {table_context}\n\nTable Data:\n{table_text}"
             new_doc = Document(page_content=combined_text, metadata=new_metadata)
@@ -112,7 +145,7 @@ def load_chunks(
 
         else:
             parent_text = doc.page_content
-            parent_id = str(uuid.uuid4())
+            parent_id = f"{doc_key}_p{page}"
 
             page_header = parent_text[:150].replace("\n", " ").strip()
 
@@ -134,8 +167,8 @@ def load_chunks(
 
                 new_metadata = doc.metadata.copy()
                 new_metadata["parent_id"] = parent_id
-                new_metadata["parent_text"] = parent_text
                 new_metadata["raw_text"] = text
+                parents[parent_id] = parent_text
 
                 combined_text = f"Context: {chunk_context}\n\nChunk: {text}"
 
@@ -144,4 +177,4 @@ def load_chunks(
                 )
                 all_chunks.append(new_doc)
 
-    return all_chunks
+    return all_chunks, parents
