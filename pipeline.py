@@ -22,7 +22,11 @@ def table_keys(chunks: List[Dict[str, Any]]) -> set:
 
 
 def page_with_tables(
-    collection, metadata: Dict[str, Any], parent_text: str, shown_tables: set = frozenset()
+    collection,
+    metadata: Dict[str, Any],
+    parent_text: str,
+    shown_tables: set = frozenset(),
+    get_parent_texts=None,
 ) -> str:
     if metadata.get("type") != "text":
         return parent_text
@@ -40,19 +44,41 @@ def page_with_tables(
         },
         include=["metadatas"],
     )
-    tables = sorted(
-        (m.get("table_index", 0), m.get("parent_text", ""))
+    rows = [
+        m
         for m in (found.get("metadatas") or [])
         if (source, page, m.get("table_index", 0)) not in shown_tables
+    ]
+    rows.sort(key=lambda m: m.get("table_index", 0))
+
+    # Table text now lives once in the parents store, not in every child.
+    looked_up = (
+        get_parent_texts([m.get("parent_id") for m in rows])
+        if get_parent_texts and rows
+        else {}
     )
-    table_texts = [text for _, text in tables if text]
+    table_texts = [
+        looked_up.get(m.get("parent_id")) or m.get("parent_text", "")
+        for m in rows
+    ]
+    table_texts = [t for t in table_texts if t]
     if not table_texts:
         return parent_text
     return "\n\n".join([parent_text, *table_texts])
 
 
+def parent_text_of(metadata: Dict[str, Any], child_text: str, get_parent_texts=None) -> str:
+    """Resolve the parent page/table text for a retrieved child chunk."""
+    pid = metadata.get("parent_id")
+    if pid and get_parent_texts:
+        found = get_parent_texts([pid]).get(pid)
+        if found:
+            return found
+    return metadata.get("parent_text") or metadata.get("raw_text") or child_text
+
+
 def build_generation_context(
-    chunks: List[Dict[str, Any]], collection
+    chunks: List[Dict[str, Any]], collection, get_parent_texts=None
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Build the parent-level context the generator sees, plus the UI cards.
 
@@ -65,7 +91,8 @@ def build_generation_context(
     shown_tables = table_keys(chunks)
 
     for c in chunks:
-        pid = c.get("metadata", {}).get("parent_id")
+        metadata = c.get("metadata", {})
+        pid = metadata.get("parent_id")
         unique_id = pid if pid else c.get("id", id(c))
 
         if unique_id in parent_ids_seen:
@@ -74,28 +101,18 @@ def build_generation_context(
 
         parent_text = page_with_tables(
             collection,
-            c.get("metadata", {}),
-            c.get("metadata", {}).get("parent_text", c["text"]),
+            metadata,
+            parent_text_of(metadata, c["text"], get_parent_texts),
             shown_tables,
+            get_parent_texts,
         )
 
-        generation_chunks.append(
-            {"text": parent_text, "metadata": c.get("metadata", {})}
-        )
+        generation_chunks.append({"text": parent_text, "metadata": metadata})
         ui_display_chunks.append(
             {
                 "text": parent_text,
-                "metadata": c.get("metadata", {}),
+                "metadata": metadata,
                 "rerank_score": c.get("rerank_score", 0.0),
-                "child_count": (
-                    sum(
-                        1
-                        for fc in chunks
-                        if fc.get("metadata", {}).get("parent_id") == pid
-                    )
-                    if pid
-                    else 1
-                ),
             }
         )
 
@@ -182,7 +199,9 @@ class RAGPipeline:
             cached_answer, cached_chunks = cached_result
 
             generation_chunks, ui_display_chunks = build_generation_context(
-                cached_chunks, self.vector_store.collection
+                cached_chunks,
+                self.vector_store.collection,
+                self.vector_store.get_parent_texts,
             )
 
             yield {"type": "chunks", "chunks": ui_display_chunks}
@@ -337,7 +356,9 @@ class RAGPipeline:
                 )
 
         generation_chunks, ui_display_chunks = build_generation_context(
-            filtered_chunks, self.vector_store.collection
+            filtered_chunks,
+            self.vector_store.collection,
+            self.vector_store.get_parent_texts,
         )
 
         yield {"type": "chunks", "chunks": ui_display_chunks}
