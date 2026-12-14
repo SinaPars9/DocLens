@@ -5,6 +5,7 @@ import json
 import uuid  
 import time 
 from typing import List, Dict, Any, Optional, Tuple
+from config import PIPELINE_VERSION, SEMANTIC_CACHE_TTL_SECONDS
 
 
 class SemanticCache:
@@ -41,8 +42,12 @@ class SemanticCache:
         distance = max(0.0, distance)
         
         if distance <= (1 - self.threshold):
-            print(f"[Semantic Cache Hit] Distance: {distance:.4f}")
             metadata = results["metadatas"][0][0] #type:ignore
+            if metadata.get("pipeline_version") != PIPELINE_VERSION:
+                return None
+            if time.time() - float(metadata.get("timestamp", 0)) > SEMANTIC_CACHE_TTL_SECONDS:
+                return None
+            print(f"[Semantic Cache Hit] Distance: {distance:.4f}")
             answer = metadata["answer"]
             chunks = json.loads(metadata["chunks"]) #type:ignore
             return answer, chunks #type:ignore
@@ -74,7 +79,8 @@ class SemanticCache:
                     "chunks": chunks_json, 
                     "document_id": document_id,
                     "base_document_id": base_document_id or document_id,
-                    "timestamp": time.time() 
+                    "timestamp": time.time(),
+                    "pipeline_version": PIPELINE_VERSION,
                 }
             ],
         )
