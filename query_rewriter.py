@@ -5,6 +5,7 @@ from typing import Dict, Any, List, cast
 from diskcache import Cache
 from dotenv import load_dotenv
 from openai import OpenAI
+from config import PIPELINE_VERSION
 
 load_dotenv()
 
@@ -29,12 +30,6 @@ def resolve_and_expand(
 ) -> Dict[str, Any]:
     if not API_KEY:
         raise ValueError("API_KEY was not found in the .env file.")
-
-    cache_key = get_cache_key("resolve_v6", question, str(chat_history))
-
-    if cache_key in cache:
-        print("[Cache Hit] Resolve + Expand")
-        return cast(Dict[str, Any], cache[cache_key])
 
     history_text = "\n".join(f"{m['role']}: {m['content']}" for m in chat_history)
 
@@ -72,6 +67,14 @@ If the query is simple, return an empty list for "decomposed".
 """
 
     user_prompt = f"Conversation history:\n{history_text or '(None)'}\n\nLatest question:\n{question}"
+
+    cache_key = get_cache_key(
+        f"resolve_{PIPELINE_VERSION}", MODEL, system_prompt, question, str(chat_history)
+    )
+
+    if cache_key in cache:
+        print("[Cache Hit] Resolve + Expand")
+        return cast(Dict[str, Any], cache[cache_key])
 
     response = client.chat.completions.create(
         model=MODEL,

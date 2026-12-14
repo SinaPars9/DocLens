@@ -4,6 +4,7 @@ from typing import Optional, Generator, List, Dict, Any, cast
 from diskcache import Cache
 from dotenv import load_dotenv
 from openai import OpenAI
+from config import PIPELINE_VERSION
 
 load_dotenv()
 
@@ -70,7 +71,13 @@ def generate_answer_stream(
     context = "\n\n---\n\n".join(context_parts)
 
     cache_key = get_cache_key(
-        "generate_v15", document_id, standalone_query, context, str(chat_history)
+        f"generate_{PIPELINE_VERSION}",
+        MODEL,
+        SYSTEM_PROMPT,
+        document_id,
+        standalone_query,
+        context,
+        str(chat_history),
     )
 
     if cache_key in cache:
