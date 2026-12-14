@@ -148,7 +148,7 @@ linkStyle default stroke:#f59e0b,stroke-width:2px;
 - **Smart UI Controls:** Includes a sidebar toggle button fix, instant toast notifications for scope changes, and a confirmation dialog to prevent accidental data loss when changing files.
 
 ### ⚡ Caching & Performance
-- **Document & Scope-Isolated Layered Caching:** A dual-cache system (exact-match disk cache + ChromaDB semantic cache). Both caches are strictly isolated by a unique `document_id` hash and the selected search scope to prevent cross-document cache pollution.
+- **Document & Scope-Isolated Layered Caching:** A dual-cache system (exact-match disk cache + ChromaDB semantic cache). Both caches are strictly isolated by a unique `document_id` hash and the selected search scope to prevent cross-document cache pollution. Cached entries are also versioned: the semantic cache expires after 7 days, and the LLM caches are keyed on the pipeline version, model and prompt, so a prompt or model change does not serve old answers.
 - **Batched ONNX Inference:** Optimizes local CPU inference for both embedding (`bekko-embedding`) and reranking (`ms-marco-MiniLM`) models, preventing memory spikes.
 
 ---
