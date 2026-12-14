@@ -30,3 +30,13 @@ FALLBACK_CHUNK_OVERLAP = 150
 
 TOP_K_RETRIEVE = 25
 TOP_K_FINAL = 10
+
+# ==========================================
+# Cache Versioning
+# ==========================================
+
+# Bump when retrieval, chunking or verification output changes in a way the
+# cache keys cannot see (the PDF hash and prompt hash do not cover them).
+PIPELINE_VERSION = "v1"
+# Semantic-cache entries older than this are ignored and not served.
+SEMANTIC_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
