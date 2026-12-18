@@ -70,21 +70,6 @@ def generate_answer_stream(
 
     context = "\n\n---\n\n".join(context_parts)
 
-    cache_key = get_cache_key(
-        f"generate_{PIPELINE_VERSION}",
-        MODEL,
-        SYSTEM_PROMPT,
-        document_id,
-        standalone_query,
-        context,
-        str(chat_history),
-    )
-
-    if cache_key in cache:
-        print("[Cache Hit] Generate Answer (Stream)")
-        yield cast(str, cache[cache_key])
-        return
-
     messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
     if chat_history:
         messages.extend(chat_history)
@@ -123,4 +108,4 @@ def generate_answer_stream(
             full_response += content
             yield content
 
-    cache[cache_key] = full_response
+
