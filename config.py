@@ -37,6 +37,6 @@ TOP_K_FINAL = 10
 
 # Bump when retrieval, chunking or verification output changes in a way the
 # cache keys cannot see (the PDF hash and prompt hash do not cover them).
-PIPELINE_VERSION = "v2"
+PIPELINE_VERSION = "v3"
 # Semantic-cache entries older than this are ignored and not served.
 SEMANTIC_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
