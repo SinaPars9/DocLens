@@ -1,7 +1,8 @@
 import os
+import re
 import json
 import hashlib
-from typing import Dict, Any, List, cast
+from typing import Dict, Any, List, Optional, cast
 from diskcache import Cache
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -23,6 +24,31 @@ cache = Cache("llm_cache")
 def get_cache_key(prefix: str, *args: Any) -> str:
     data = prefix + str(args)
     return hashlib.md5(data.encode()).hexdigest()
+
+
+def _keep_year_constraint(standalone: str, expanded: List[Any]) -> List[str]:
+    years = set(re.findall(r"\b(?:19|20)\d{2}\b", str(standalone)))
+    kept = [str(q) for q in expanded]
+    if not years:
+        return kept
+    return [q for q in kept if years <= set(re.findall(r"\b(?:19|20)\d{2}\b", q))]
+
+
+def _parse_rewrite(content: Optional[str]) -> Optional[Dict[str, Any]]:
+    if not content:
+        return None
+    match = re.search(r"\{.*\}", content, re.DOTALL)
+    if not match:
+        return None
+    try:
+        parsed = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(parsed, dict) or "standalone" not in parsed:
+        return None
+    parsed.setdefault("expanded", [])
+    parsed.setdefault("decomposed", [])
+    return parsed
 
 
 def resolve_and_expand(
@@ -76,28 +102,26 @@ If the query is simple, return an empty list for "decomposed".
         print("[Cache Hit] Resolve + Expand")
         return cast(Dict[str, Any], cache[cache_key])
 
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        temperature=0,
-    )
-
-    content = response.choices[0].message.content
     default_result = {"standalone": question, "expanded": [], "decomposed": []}
+    result = None
 
-    if not content:
-        result = default_result
-    else:
-        try:
-            parsed = json.loads(content)
-            result = parsed if "standalone" in parsed else default_result
-            if "decomposed" not in result:
-                result["decomposed"] = []
-        except json.JSONDecodeError:
-            result = default_result
+    for _ in range(2):
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0,
+        )
+        result = _parse_rewrite(response.choices[0].message.content)
+        if result is not None:
+            break
 
+    if result is None:
+        print("[Rewriter] Could not parse JSON after retry; using the original question")
+        return default_result
+
+    result["expanded"] = _keep_year_constraint(result["standalone"], result["expanded"])
     cache[cache_key] = result
     return result
