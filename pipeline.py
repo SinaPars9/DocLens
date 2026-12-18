@@ -77,6 +77,15 @@ def parent_text_of(metadata: Dict[str, Any], child_text: str, get_parent_texts=N
     return metadata.get("parent_text") or metadata.get("raw_text") or child_text
 
 
+REJECTED_STATUSES = ("❌", "⚠️", "🧮")
+
+
+def is_cacheable_answer(verification: Dict[str, Any]) -> bool:
+    return not any(
+        c["status"].startswith(REJECTED_STATUSES) for c in verification.get("claims", [])
+    )
+
+
 def build_generation_context(
     chunks: List[Dict[str, Any]], collection, get_parent_texts=None
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -204,14 +213,14 @@ class RAGPipeline:
                 self.vector_store.get_parent_texts,
             )
 
-            yield {"type": "chunks", "chunks": ui_display_chunks}
-            yield {"type": "text", "content": cached_answer}
-
             verification_result = self.verifier.verify_answer(
                 cached_answer, generation_chunks
             )
-            yield {"type": "verification", "data": verification_result}
-            return
+            if is_cacheable_answer(verification_result):
+                yield {"type": "chunks", "chunks": ui_display_chunks}
+                yield {"type": "text", "content": cached_answer}
+                yield {"type": "verification", "data": verification_result}
+                return
 
         queries = (
             [standalone_query]
@@ -374,14 +383,15 @@ class RAGPipeline:
             full_response += str(token)
             yield {"type": "text", "content": token}
 
-        self.cache.put(
-            standalone_query,
-            full_response,
-            filtered_chunks,
-            document_id=cache_doc_id,
-            base_document_id=self.document_id,
-        )
         verification_result = self.verifier.verify_answer(
             full_response, generation_chunks
         )
+        if is_cacheable_answer(verification_result):
+            self.cache.put(
+                standalone_query,
+                full_response,
+                filtered_chunks,
+                document_id=cache_doc_id,
+                base_document_id=self.document_id,
+            )
         yield {"type": "verification", "data": verification_result}
