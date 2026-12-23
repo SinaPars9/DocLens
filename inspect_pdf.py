@@ -1,12 +1,18 @@
 import pymupdf
 import pdfplumber
 import camelot
+import hashlib
 import os
 import tempfile
 import pandas as pd
 import re
+from diskcache import Cache
 from langchain_core.documents import Document
 from textlens import OCR
+
+OCR_CACHE_VERSION = "v1"
+ocr_cache = Cache("ocr_cache")
+_OCR_CLIENT = None
 
 def _bbox_overlap_ratio(a, b):
     """Intersection area as a fraction of the smaller of the two boxes."""
@@ -319,35 +325,76 @@ def _page_to_text(page) -> str:
     return "\n\n".join(parts)
 
 
-def _extract_with_textlens(pdf_path: str):
-    ocr = OCR()
-    result = ocr(pdf_path)
+def _get_ocr():
+    global _OCR_CLIENT
+    if _OCR_CLIENT is None:
+        _OCR_CLIENT = OCR()
+    return _OCR_CLIENT
 
-    pages = getattr(result, "pages", None) or []
-    print(f"[TextLens] Pages: {len(pages)}, page_count: {getattr(result, 'page_count', '?')}")
 
-    review_attr = getattr(result, "pages_needing_review", None)
-    if callable(review_attr):
-        try:
-            review_attr = review_attr()
-        except Exception as e:
-            print(f"[TextLens] pages_needing_review() failed: {e}")
-            review_attr = None
-    if isinstance(review_attr, (list, tuple, set)) and len(review_attr) > 0:
-        print(f"[TextLens] Pages needing review: {len(review_attr)}")
+def _file_md5(pdf_path: str) -> str:
+    hasher = hashlib.md5()
+    with open(pdf_path, "rb") as f:
+        for block in iter(lambda: f.read(65536), b""):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def _ocr_cache_key(pdf_path: str, pages) -> str:
+    pages_key = "all" if not pages else ",".join(str(p) for p in sorted(pages))
+    return f"ocr_{OCR_CACHE_VERSION}_{_file_md5(pdf_path)}_{pages_key}"
+
+
+def _extract_with_textlens(pdf_path: str, pages=None):
+    requested = list(pages) if pages else None
+    cache_key = _ocr_cache_key(pdf_path, requested)
+    page_texts = ocr_cache.get(cache_key)
+
+    if page_texts is None:
+        ocr = _get_ocr()
+        if requested:
+            result = ocr(pdf_path, pages=requested)
+        else:
+            result = ocr(pdf_path)
+
+        raw_pages = getattr(result, "pages", None) or []
+        print(f"[TextLens] Pages: {len(raw_pages)}, page_count: {getattr(result, 'page_count', '?')}")
+
+        review_attr = getattr(result, "pages_needing_review", None)
+        if callable(review_attr):
+            try:
+                review_attr = review_attr()
+            except Exception as e:
+                print(f"[TextLens] pages_needing_review() failed: {e}")
+                review_attr = None
+        if isinstance(review_attr, (list, tuple, set)) and len(review_attr) > 0:
+            print(f"[TextLens] Pages needing review: {len(review_attr)}")
+
+        page_texts = {}
+        for idx, page in enumerate(raw_pages, start=1):
+            content = _page_to_text(page)
+            if not content:
+                continue
+
+            page_num = getattr(page, "number", idx)
+            try:
+                page_num = int(page_num)
+            except (TypeError, ValueError):
+                page_num = idx
+
+            page_texts[page_num] = content
+
+        if not page_texts:
+            md = result.to_markdown()
+            md = md.strip() if isinstance(md, str) else ""
+            if md:
+                print("[TextLens] No pages extracted, using whole markdown as fallback.")
+                page_texts[1] = md
+
+        ocr_cache.set(cache_key, page_texts)
 
     documents = []
-    for idx, page in enumerate(pages, start=1):
-        content = _page_to_text(page)
-        if not content:
-            continue
-
-        page_num = getattr(page, "number", idx)
-        try:
-            page_num = int(page_num)
-        except (TypeError, ValueError):
-            page_num = idx
-
+    for page_num, content in page_texts.items():
         documents.append(
             Document(
                 page_content=content,
@@ -360,25 +407,6 @@ def _extract_with_textlens(pdf_path: str):
                 },
             )
         )
-
-    if not documents:
-        md = result.to_markdown()
-        md = md.strip() if isinstance(md, str) else ""
-        if md:
-            print("[TextLens] No pages extracted, using whole markdown as fallback.")
-            documents.append(
-                Document(
-                    page_content=md,
-                    metadata={
-                        "source": pdf_path,
-                        "page": 1,
-                        "type": "text",
-                        "table_count": 0,
-                        "ocr_applied": True,
-                    },
-                )
-            )
-
     return documents
 
 def load_pdf_documents(pdf_path):
@@ -404,7 +432,7 @@ def load_pdf_documents(pdf_path):
         try:
             ocr_pages = {
                 d.metadata["page"]: d
-                for d in _extract_with_textlens(pdf_path)
+                for d in _extract_with_textlens(pdf_path, pages=sparse)
                 if d.metadata["page"] in sparse
             }
             print(f"[TextLens] Per-page OCR for pages: {sorted(ocr_pages)}")
