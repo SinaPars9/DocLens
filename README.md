@@ -168,12 +168,9 @@ linkStyle default stroke:#f59e0b,stroke-width:2px;
 
 ## 🧪 Evaluation Suite
 
-DocLens includes two levels of evaluation to ensure regression testing and continuous quality improvement.
+DocLens includes a regression evaluation suite to ensure regression testing and continuous quality improvement.
 
-### 1. Quick Demo (`example/`)
-Contains a sample financial PDF and basic evaluation scripts to demonstrate the workflow.
-
-### 2. Robust Regression Suite (`eval_suite/`)
+### Regression Suite (`eval_suite/`)
 Includes a diverse set of PDF documents to stress-test the pipeline across different domains:
 - `northstar_financial.pdf`: Dense financial tables and calculations.
 - `transformers_paper.pdf`: Academic paper with complex table layouts.
@@ -225,13 +222,11 @@ DocLens/
 ├── vector_store.py        # ChromaDB management (Multi-doc support)
 ├── verifier.py            # Pure-Python deterministic answer verification
 ├── requirements.txt
-├── example/               # Demo scripts and sample PDF
 ├── eval_suite/            # Regression testing (data, questions.json, run_eval.py, eval_metrics.py)
 │   └── eval_report.json   # Latest evaluation results (ignored by git)
 ├── eval_judge_cache/      # Diskcache for LLM-as-a-Judge (ignored by git)
 └── .streamlit             # for dark mode switch in streamlit
 ```
-The `example/` directory contains sample PDF and retrieval-evaluation resources.
 
 ## Requirements
 
