@@ -179,18 +179,32 @@ Includes a diverse set of PDF documents to stress-test the pipeline across diffe
 - `transformers_paper.pdf`: Academic paper with complex table layouts.
 - `safety_science.pdf`: Long definition tables and conceptual diagrams.
 
-**Metrics Evaluated (LLM-as-a-Judge):**
-The suite uses `gpt-6-luna` to judge the final answer against the `expected_answer` (Answer Accuracy), alongside automated checks for:
-- **Retrieval Hit Rate:** Are the correct pages retrieved?
-- **Verifier Pass Rate:** Are all non-abstention claims verified?
-- **Category Breakdown:** Metrics are split by question type (numerical, table_extraction, abstention, etc.).
-Results are saved to `eval_report.json` for version comparison.
+**Metrics (see `eval_suite/eval_metrics.py` for exact definitions):**
+The suite uses `gpt-6-luna` as a judge that receives the question, chat history, expected answer, the generated answer, and the retrieved context. It returns four yes/no checks plus a one-line reason:
+- **Answer Accuracy:** the answer is given and matches the expected answer.
+- **Faithfulness:** every claim in the answer is supported by the retrieved context.
+- **Context Support:** the retrieved context contains the information needed for the expected answer.
 
-To run the evaluation suite:
+Automated metrics, computed without the judge:
+- **Retrieval (delivered pages):** Recall@10, MRR@10 and nDCG@10 of the pages the generator actually received, in ranked order, against `expected_pages`.
+- **Abstention:** precision and recall over the gold abstention questions (pipeline refused or judge says the answer declines).
+- **Verifier Pass Rate** on answerable questions, and **Verifier Wrong-OK** (incorrect answers the numeric verifier still marked verified).
+- **Latency:** per-question p50/p95, plus approximate context and answer token counts.
+- **Breakdowns:** metrics split by question type (numerical, table_extraction, abstention, etc.), by document, and by level.
+
+Judge API or parse errors are recorded as `judge_error` and excluded from accuracy instead of being counted as incorrect. Each run writes per-question stage results (rewrite, retrieval, generation, verification) and run metadata (commit, models, prompt versions, `PIPELINE_VERSION`, config, build mode) to `eval_suite/eval_report.json`.
+
+To run the evaluation suite (costs money — every question makes rewriter, generation and judge calls):
 ```bash
-python eval_suite/run_eval.py
+python eval_suite/run_eval.py --ids ns_01 --limit 1   # small dry run first
+python eval_suite/run_eval.py                        # full set
 ```
-*Note: Set SKIP_BUILD = True in run_eval.py to reuse existing databases and speed up testing.
+Options: `--ids ns_01,ns_02` runs selected questions; `--limit N` runs the first N; `--report PATH` changes the output file.
+
+*Notes:*
+- Set `SKIP_BUILD = True` in `run_eval.py` to reuse the existing `chroma_db/` and skip re-ingestion. The script checks that all evaluation PDFs are present in the index and stops with a clear message if not.
+- `DISABLE_SEMANTIC_CACHE = True` (default) makes eval bypass the semantic cache so every question exercises retrieval and generation.
+- `USE_LLM_CONTEXT = False` (default) uses fast mode for ingestion (free context prefixes).
 
 ## Project Structure
 
@@ -212,9 +226,9 @@ DocLens/
 ├── verifier.py            # Pure-Python deterministic answer verification
 ├── requirements.txt
 ├── example/               # Demo scripts and sample PDF
-├── eval_suite/            # Regression testing (data, questions, run_eval.py)
+├── eval_suite/            # Regression testing (data, questions.json, run_eval.py, eval_metrics.py)
+│   └── eval_report.json   # Latest evaluation results (ignored by git)
 ├── eval_judge_cache/      # Diskcache for LLM-as-a-Judge (ignored by git)
-├── eval_report.json       # Latest evaluation results (ignored by git)
 └── .streamlit             # for dark mode switch in streamlit
 ```
 The `example/` directory contains sample PDF and retrieval-evaluation resources.
