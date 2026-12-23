@@ -10,8 +10,8 @@ from config import PIPELINE_VERSION
 
 load_dotenv()
 
-API_KEY = os.getenv("1XAI_API_KEY")
-BASE_URL = "https://1xai.ir/v1"
+API_KEY = os.getenv("APX24_API_KEY")
+BASE_URL = "https://api.apx24.ir/v1"
 MODEL = "gpt-6-luna"
 
 client = OpenAI(

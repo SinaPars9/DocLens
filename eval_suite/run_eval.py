@@ -46,9 +46,9 @@ SKIP_BUILD = False
 USE_LLM_CONTEXT = False
 DISABLE_SEMANTIC_CACHE = True
 
-JUDGE_API_KEY = os.getenv("1XAI_API_KEY")
+JUDGE_API_KEY = os.getenv("APX24_API_KEY")
 JUDGE_MODEL = "gpt-6-luna"
-JUDGE_BASE_URL = "https://1xai.ir/v1"
+JUDGE_BASE_URL = "https://api.apx24.ir/v1"
 JUDGE_MAX_TOKENS = 200
 JUDGE_ATTEMPTS = 2
 JUDGE_CACHE = Cache("eval_judge_cache")
@@ -496,7 +496,7 @@ def run_evaluation(argv: Optional[List[str]] = None) -> int:
         "index_document_id": rag.document_id,
         "token_note": (
             "Token counts are chars/4 estimates. Actual spend for the run: "
-            "read the 1xai account usage for this date."
+            "read the APX24 account usage for this date."
         ),
     }
 
