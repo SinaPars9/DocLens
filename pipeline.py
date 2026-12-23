@@ -182,6 +182,7 @@ class RAGPipeline:
         selected_documents: Optional[List[str]] = None,
         top_k_retrieve: int = TOP_K_RETRIEVE,
         top_k_final: int = TOP_K_FINAL,
+        use_cache: bool = True,
     ) -> Generator[Dict[str, Any], None, None]:
         if not self.is_built:
             yield {"type": "error", "message": "Pipeline has no data."}
@@ -203,7 +204,11 @@ class RAGPipeline:
 
         cache_doc_id = f"{self.document_id}_{'_'.join(sorted(selected_documents)) if selected_documents else 'all'}"
 
-        cached_result = self.cache.get(standalone_query, document_id=cache_doc_id)
+        cached_result = (
+            self.cache.get(standalone_query, document_id=cache_doc_id)
+            if use_cache
+            else None
+        )
         if cached_result:
             cached_answer, cached_chunks = cached_result
 
@@ -386,7 +391,7 @@ class RAGPipeline:
         verification_result = self.verifier.verify_answer(
             full_response, generation_chunks
         )
-        if is_cacheable_answer(verification_result):
+        if use_cache and is_cacheable_answer(verification_result):
             self.cache.put(
                 standalone_query,
                 full_response,
