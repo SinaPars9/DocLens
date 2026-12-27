@@ -14,6 +14,26 @@ class NumberToken:
     end: int = 0
 
 
+@dataclass(frozen=True)
+class EvidenceUnit:
+    """One sentence or table row of source text, with its parsed numbers."""
+
+    text: str  # display text (table header + row when available)
+    body: str  # sentence/row only, used for number extraction and keywords
+    chunk_index: int
+    kind: str  # "sentence" | "table_row"
+    header: Optional[str]
+    tokens: Tuple[NumberToken, ...]
+
+
+@dataclass(frozen=True)
+class Derivation:
+    label: str
+    value: float
+    operand_values: Tuple[float, ...]
+    evidence_indices: Tuple[int, ...] = ()
+
+
 class AnswerVerifier:
     # Page/table/section references are citations, not numeric claims.
     _REFERENCE_PATTERN = re.compile(
@@ -331,17 +351,21 @@ class AnswerVerifier:
             return [(a + b) / 2]
         return []
 
-    def _extract_equations(self, sentence: str) -> List[Tuple[str, List[float], float]]:
-        """Return (expression, computed candidates, claimed result) tuples."""
+    def _extract_equations(
+        self, sentence: str
+    ) -> List[Tuple[str, List[float], float, bool]]:
+        """Return (expression, computed candidates, claimed result, is_percent)."""
         text = self._normalize_equation_text(sentence)
-        equations: List[Tuple[str, List[float], float]] = []
+        equations: List[Tuple[str, List[float], float, bool]] = []
 
         for match in self.equation_pattern.finditer(text):
             expression = match.group(1).strip()
             claimed = float(match.group(2))
+            is_percent = text[match.end() : match.end() + 1] == "%"
             value = self._eval_expression(expression)
             if value is not None:
-                equations.append((expression, [value], claimed))
+                candidates = [value, value * 100.0] if is_percent else [value]
+                equations.append((expression, candidates, claimed, is_percent))
 
         for match in self.word_equation_pattern.finditer(text):
             kind = match.group(1).lower()
@@ -354,29 +378,50 @@ class AnswerVerifier:
                     f"{kind} of {self._format_number(a)} and "
                     f"{self._format_number(b)}"
                 )
-                equations.append((label, candidates, claimed))
+                equations.append((label, candidates, claimed, False))
 
         return equations
 
     def _verify_equations(
-        self, equations: List[Tuple[str, List[float], float]]
+        self, equations: List[Tuple[str, List[float], float, bool]]
     ) -> Tuple[str, str]:
         checked: List[str] = []
 
-        for expression, candidates, claimed in equations:
+        for expression, candidates, claimed, is_percent in equations:
             if not any(self._close(candidate, claimed) for candidate in candidates):
-                computed = candidates[0]
+                computed = candidates[-1] if is_percent else candidates[0]
+                suffix = "%" if is_percent else ""
                 return (
                     "⚠️ Contradicted",
-                    f"Arithmetic check failed: {expression} = {computed:,.2f}, "
-                    f"but the answer states {claimed:,.2f}.",
+                    f"Arithmetic check failed: {expression} = {computed:,.2f}{suffix}, "
+                    f"but the answer states {claimed:,.2f}{suffix}.",
                 )
-            checked.append(f"{expression} = {claimed:,.2f}")
+            suffix = "%" if is_percent else ""
+            checked.append(f"{expression} = {claimed:,.2f}{suffix}")
 
         return (
             "✅ Calculated (Verified)",
             "Arithmetic checked: " + "; ".join(checked) + ".",
         )
+
+    @staticmethod
+    def _units_compatible(claimed_unit: str, source_unit: str) -> bool:
+        if claimed_unit == "percent":
+            return source_unit == "percent"
+        if claimed_unit == "point":
+            return source_unit == "point"
+        return source_unit in ("amount", "plain")
+
+    def _token_matches(self, claimed: NumberToken, source: NumberToken) -> bool:
+        if not self._units_compatible(claimed.unit, source.unit):
+            return False
+        tolerance = max(1e-9, 0.5 * 10 ** -claimed.decimals)
+        return abs(source.value - claimed.value) <= tolerance
+
+    @staticmethod
+    def _value_matches_token(value: float, token: NumberToken) -> bool:
+        tolerance = max(1e-9, 0.5 * 10 ** -token.decimals)
+        return abs(value - token.value) <= tolerance
 
     def _source_numbers(self, chunks: List[Dict[str, Any]]) -> List[float]:
         numbers: List[float] = []
@@ -384,41 +429,444 @@ class AnswerVerifier:
             numbers.extend(self._extract_numbers(self._chunk_text(chunk)))
         return numbers
 
-    def _find_derivation(
-        self, claimed: float, chunks: List[Dict[str, Any]]
-    ) -> Optional[str]:
-        """Find a simple two-number operation on source numbers that yields the claim."""
-        unique: List[float] = []
+    def _evidence_units(self, chunks: List[Dict[str, Any]]) -> List[EvidenceUnit]:
+        """Split source chunks into sentences and table rows with parsed numbers."""
+        units: List[EvidenceUnit] = []
+        for chunk_index, chunk in enumerate(chunks):
+            text = self._chunk_text(chunk)
+            header: Optional[str] = None
+            seen_table_row = False
+            prose: List[str] = []
+
+            def flush_prose() -> None:
+                if not prose:
+                    return
+                joined = " ".join(
+                    part.strip() for part in prose if part.strip()
+                )
+                prose.clear()
+                if not joined:
+                    return
+                for sentence in re.split(r"(?<=[.!?])\s+", joined):
+                    sentence = sentence.strip()
+                    if not sentence:
+                        continue
+                    tokens = tuple(self._extract_tokens(sentence))
+                    if tokens:
+                        units.append(
+                            EvidenceUnit(
+                                sentence,
+                                sentence,
+                                chunk_index,
+                                "sentence",
+                                None,
+                                tokens,
+                            )
+                        )
+
+            for line in text.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("|"):
+                    flush_prose()
+                    if self._SEPARATOR_ROW.match(stripped):
+                        continue
+                    tokens = tuple(self._extract_tokens(stripped))
+                    if not seen_table_row:
+                        seen_table_row = True
+                        # A first row with no numbers is the markdown header.
+                        # A first row with numbers is data (some fixtures have
+                        # headerless tables such as "| 2024 | £2,100,000 |").
+                        if not tokens:
+                            header = stripped
+                            continue
+                    if tokens:
+                        display = f"{header}\n{stripped}" if header else stripped
+                        units.append(
+                            EvidenceUnit(
+                                display,
+                                stripped,
+                                chunk_index,
+                                "table_row",
+                                header,
+                                tokens,
+                            )
+                        )
+                else:
+                    if stripped.lower().startswith("table data:"):
+                        continue
+                    prose.append(stripped)
+            flush_prose()
+        return units
+
+    _STOP_WORDS = frozenset(
+        {
+            "about", "after", "also", "and", "are", "because", "been", "before",
+            "being", "between", "both", "but", "could", "did", "does", "each",
+            "from", "had", "has", "have", "here", "however", "into", "its",
+            "just", "many", "more", "most", "much", "not", "only", "other",
+            "over", "same", "should", "some", "such", "than", "that", "the",
+            "their", "them", "then", "there", "these", "they", "this", "those",
+            "through", "under", "very", "was", "were", "what", "when", "where",
+            "which", "while", "with", "would",
+        }
+    )
+
+    def _keywords(self, text: str) -> set:
+        return {
+            word
+            for word in re.findall(r"[a-z]{4,}", text.lower())
+            if word not in self._STOP_WORDS
+        }
+
+    def _scoped_indices(
+        self, claim_text: str, evidence: List[EvidenceUnit]
+    ) -> set:
+        """Evidence units sharing the most content words with an anchorless claim."""
+        claim_words = self._keywords(claim_text)
+        if not claim_words:
+            return set()
+        scored: List[Tuple[int, int]] = []
+        for index, unit in enumerate(evidence):
+            if not any(t.unit in ("amount", "plain") for t in unit.tokens):
+                continue
+            overlap = len(claim_words & self._keywords(unit.body))
+            if overlap:
+                scored.append((overlap, index))
+        if not scored:
+            return set()
+        best = max(score for score, _ in scored)
+        return {index for score, index in scored if score == best}
+
+    # ------------------------------------------------------------------
+    # Derivation
+    # ------------------------------------------------------------------
+
+    def _amount_items(
+        self, evidence: List[EvidenceUnit]
+    ) -> List[Tuple[float, int]]:
+        items: List[Tuple[float, int]] = []
         seen = set()
-        for number in self._source_numbers(chunks):
-            if number not in seen:
-                seen.add(number)
-                unique.append(number)
+        for index, unit in enumerate(evidence):
+            for token in unit.tokens:
+                if token.unit not in ("amount", "plain") or token.value == 0:
+                    continue
+                key = (round(token.value, 6), index)
+                if key in seen:
+                    continue
+                seen.add(key)
+                items.append((token.value, index))
+        return items
 
-        unique = unique[:60]
+    def _percent_items(
+        self, evidence: List[EvidenceUnit]
+    ) -> List[Tuple[float, int]]:
+        items: List[Tuple[float, int]] = []
+        seen = set()
+        for index, unit in enumerate(evidence):
+            for token in unit.tokens:
+                if token.unit != "percent":
+                    continue
+                key = (round(token.value, 6), index)
+                if key in seen:
+                    continue
+                seen.add(key)
+                items.append((token.value, index))
+        return items
 
-        for index, a in enumerate(unique):
-            for b in unique[index + 1 :]:
-                candidates: List[Tuple[str, float]] = [
-                    (f"{self._format_number(a)} + {self._format_number(b)}", a + b),
-                    (f"{self._format_number(a)} - {self._format_number(b)}", a - b),
-                    (f"{self._format_number(b)} - {self._format_number(a)}", b - a),
-                    (f"{self._format_number(a)} * {self._format_number(b)}", a * b),
+    def _local_amount_pairs(
+        self, evidence: List[EvidenceUnit], indices: set
+    ) -> List[Tuple[float, int, float, int]]:
+        """Amount pairs that occur together in one source sentence or table row."""
+        pairs: List[Tuple[float, int, float, int]] = []
+        for index in sorted(indices):
+            values: List[float] = []
+            seen: set = set()
+            for token in evidence[index].tokens:
+                if token.unit not in ("amount", "plain") or token.value == 0:
+                    continue
+                key = round(token.value, 6)
+                if key in seen:
+                    continue
+                seen.add(key)
+                values.append(token.value)
+            for i, a in enumerate(values):
+                for b in values[i + 1 :]:
+                    if abs(a - b) < 1e-12:
+                        continue
+                    pairs.append((a, index, b, index))
+        return pairs
+
+    def _derive_percent(
+        self,
+        token: NumberToken,
+        claim_text: str,
+        matched_claim_tokens: List[NumberToken],
+        evidence: List[EvidenceUnit],
+        amounts: List[Tuple[float, int]],
+    ) -> Optional[Derivation]:
+        anchors = {
+            round(t.value, 6)
+            for t in matched_claim_tokens
+            if t.unit in ("amount", "plain")
+        }
+        pair_groups: List[List[Tuple[float, int, float, int]]] = []
+
+        if anchors:
+            anchor_indices = {
+                index
+                for value, index in amounts
+                if value > 0 and round(value, 6) in anchors
+            }
+            anchored = self._local_amount_pairs(evidence, anchor_indices)
+            if anchored:
+                pair_groups.append(anchored)
+
+        scope = self._scoped_indices(claim_text, evidence)
+        if scope:
+            scoped = self._local_amount_pairs(evidence, scope)
+            if scoped:
+                pair_groups.append(scoped)
+
+        for pairs in pair_groups:
+            for a, ia, b, ib in pairs:
+                candidates = [
+                    (
+                        f"({self._format_number(b)} - {self._format_number(a)}) / "
+                        f"{self._format_number(a)} * 100",
+                        (b - a) / a * 100.0,
+                        (a, b),
+                        (ia, ib),
+                    ),
+                    (
+                        f"({self._format_number(a)} - {self._format_number(b)}) / "
+                        f"{self._format_number(b)} * 100",
+                        (a - b) / b * 100.0,
+                        (b, a),
+                        (ib, ia),
+                    ),
+                    (
+                        f"{self._format_number(a)} / {self._format_number(b)} * 100",
+                        a / b * 100.0,
+                        (a, b),
+                        (ia, ib),
+                    ),
+                    (
+                        f"{self._format_number(b)} / {self._format_number(a)} * 100",
+                        b / a * 100.0,
+                        (b, a),
+                        (ib, ia),
+                    ),
+                ]
+                for label, value, operands, indices in candidates:
+                    if self._value_matches_token(value, token):
+                        return Derivation(
+                            label,
+                            value,
+                            operands,
+                            tuple(sorted(set(indices))),
+                        )
+        return None
+
+    def _derive_point(
+        self,
+        token: NumberToken,
+        claim_text: str,
+        matched_claim_tokens: List[NumberToken],
+        evidence: List[EvidenceUnit],
+    ) -> Optional[Derivation]:
+        decimals = max(1, token.decimals)
+        groups: List[List[Tuple[float, int]]] = []
+        matched_percents = [
+            t.value for t in matched_claim_tokens if t.unit == "percent"
+        ]
+        if len(matched_percents) >= 2:
+            groups.append([(value, -1) for value in matched_percents])
+        else:
+            scope = self._scoped_indices(claim_text, evidence)
+            if scope:
+                groups.append(
+                    [
+                        (value, index)
+                        for value, index in self._percent_items(evidence)
+                        if index in scope
+                    ]
+                )
+        for percents in groups:
+            for i, (p1, i1) in enumerate(percents):
+                for p2, i2 in percents[i + 1 :]:
+                    if abs(p1 - p2) < 1e-12:
+                        continue
+                    for hi, lo, hi_i, lo_i in (
+                        (p1, p2, i1, i2),
+                        (p2, p1, i2, i1),
+                    ):
+                        diff = hi - lo
+                        if self._value_matches_token(diff, token):
+                            indices = tuple(sorted({hi_i, lo_i} - {-1}))
+                            return Derivation(
+                                f"{hi:.{decimals}f}% - {lo:.{decimals}f}%",
+                                diff,
+                                (hi, lo),
+                                indices,
+                            )
+        return None
+
+    def _derive_amount(
+        self,
+        token: NumberToken,
+        claim_text: str,
+        matched_claim_tokens: List[NumberToken],
+        evidence: List[EvidenceUnit],
+        amounts: List[Tuple[float, int]],
+    ) -> Optional[Derivation]:
+        anchors = {
+            round(t.value, 6)
+            for t in matched_claim_tokens
+            if t.unit in ("amount", "plain")
+        }
+        pair_groups: List[List[Tuple[float, int, float, int]]] = []
+
+        if anchors:
+            anchor_indices = {
+                index
+                for value, index in amounts
+                if round(value, 6) in anchors
+            }
+            anchored = self._local_amount_pairs(evidence, anchor_indices)
+            if anchored:
+                pair_groups.append(anchored)
+        else:
+            scope = self._scoped_indices(claim_text, evidence)
+            if scope:
+                scoped = self._local_amount_pairs(evidence, scope)
+                if scoped:
+                    pair_groups.append(scoped)
+
+        for pairs in pair_groups:
+            for a, ia, b, ib in pairs:
+                candidates = [
+                    (
+                        f"{self._format_number(a)} - {self._format_number(b)}",
+                        a - b,
+                        (a, b),
+                        (ia, ib),
+                    ),
+                    (
+                        f"{self._format_number(b)} - {self._format_number(a)}",
+                        b - a,
+                        (b, a),
+                        (ib, ia),
+                    ),
+                    (
+                        f"{self._format_number(a)} + {self._format_number(b)}",
+                        a + b,
+                        (a, b),
+                        (ia, ib),
+                    ),
+                    (
+                        f"{self._format_number(a)} * {self._format_number(b)}",
+                        a * b,
+                        (a, b),
+                        (ia, ib),
+                    ),
                 ]
                 if b:
                     candidates.append(
-                        (f"{self._format_number(a)} / {self._format_number(b)}", a / b)
+                        (
+                            f"{self._format_number(a)} / {self._format_number(b)}",
+                            a / b,
+                            (a, b),
+                            (ia, ib),
+                        )
                     )
                 if a:
                     candidates.append(
-                        (f"{self._format_number(b)} / {self._format_number(a)}", b / a)
+                        (
+                            f"{self._format_number(b)} / {self._format_number(a)}",
+                            b / a,
+                            (b, a),
+                            (ib, ia),
+                        )
                     )
-
-                for label, value in candidates:
-                    if self._close(value, claimed):
-                        return f"{label} = {value:,.2f}"
-
+                for label, value, operands, indices in candidates:
+                    if self._value_matches_token(value, token):
+                        return Derivation(
+                            label,
+                            value,
+                            operands,
+                            tuple(sorted(set(indices))),
+                        )
         return None
+
+    def _derive_token(
+        self,
+        token: NumberToken,
+        claim_text: str,
+        matched_claim_tokens: List[NumberToken],
+        evidence: List[EvidenceUnit],
+        amounts: List[Tuple[float, int]],
+        allow_amount_derivation: bool,
+    ) -> Optional[Derivation]:
+        if token.unit == "percent":
+            return self._derive_percent(
+                token, claim_text, matched_claim_tokens, evidence, amounts
+            )
+        if token.unit == "point":
+            return self._derive_point(
+                token, claim_text, matched_claim_tokens, evidence
+            )
+        if allow_amount_derivation:
+            return self._derive_amount(
+                token, claim_text, matched_claim_tokens, evidence, amounts
+            )
+        return None
+
+    def _format_derivation(
+        self, derivation: Derivation, token: NumberToken
+    ) -> str:
+        if token.unit == "percent":
+            decimals = max(1, token.decimals)
+            return f"{derivation.label} = {derivation.value:.{decimals}f}%"
+        if token.unit == "point":
+            decimals = max(1, token.decimals)
+            return f"{derivation.label} = {derivation.value:.{decimals}f} pt"
+        return (
+            f"{derivation.label} = "
+            f"{self._format_number(derivation.value)}"
+        )
+
+    def _derive_missing(
+        self,
+        claim_tokens: List[NumberToken],
+        missing: List[NumberToken],
+        claim_text: str,
+        matched_claim_tokens: List[NumberToken],
+        evidence: List[EvidenceUnit],
+        amounts: List[Tuple[float, int]],
+        allow_amount_derivation: bool,
+    ) -> Tuple[List[str], List[NumberToken], set, set]:
+        traces: List[str] = []
+        remaining: List[NumberToken] = []
+        operand_values: set = set()
+        evidence_indices: set = set()
+        for token in missing:
+            derivation = self._derive_token(
+                token,
+                claim_text,
+                matched_claim_tokens,
+                evidence,
+                amounts,
+                allow_amount_derivation,
+            )
+            if derivation is None:
+                remaining.append(token)
+                continue
+            traces.append(self._format_derivation(derivation, token))
+            operand_values.update(derivation.operand_values)
+            evidence_indices.update(derivation.evidence_indices)
+        return traces, remaining, operand_values, evidence_indices
 
     # ------------------------------------------------------------------
     # Source matching
@@ -437,44 +885,56 @@ class AnswerVerifier:
             return before[0], after[0]
         return None
 
-    def _find_source_snippet(
-        self, sentence: str, chunks: List[Dict[str, Any]]
+    def _select_source_snippet(
+        self,
+        evidence: List[EvidenceUnit],
+        direct_indices: set,
+        derivation_indices: set,
+        claim_text: str,
+        claim_tokens: List[NumberToken],
+        operand_values: set,
     ) -> Optional[str]:
-        sent_nums = self._extract_numbers(sentence)
-        sent_words = set(re.findall(r"\b[a-zA-Z]{4,}\b", sentence.lower()))
+        """Quote the evidence unit that actually supports this claim.
 
-        best_chunk_text: Optional[str] = None
-        best_score = -1
+        Candidates are units that matched a claimed number or supplied a
+        derivation operand; there is no unrelated word-overlap fallback.
+        """
+        candidates = direct_indices | derivation_indices
+        if not candidates:
+            return None
+        claim_words = self._keywords(claim_text)
+        best_index: Optional[int] = None
+        best_score: Optional[Tuple[int, int, int, int, int]] = None
 
-        for chunk in chunks:
-            text = self._chunk_text(chunk)
-            chunk_nums = self._extract_numbers(text)
-            chunk_words = set(re.findall(r"\b[a-zA-Z]{4,}\b", text.lower()))
-
-            matches = sum(
-                1 for n in sent_nums if any(abs(n - cn) < 0.0001 for cn in chunk_nums)
+        for index in candidates:
+            unit = evidence[index]
+            matched = sum(
+                1
+                for token in claim_tokens
+                if any(self._token_matches(token, ut) for ut in unit.tokens)
             )
-            score = (matches * 10) + len(sent_words.intersection(chunk_words))
-
-            if score > best_score and score > 0:
-                best_score = score
-                best_chunk_text = text
-
-        if best_chunk_text:
-            chunk_sentences = re.split(r"(?<=[.!?])\s+", best_chunk_text)
-            for cs in chunk_sentences:
+            operand_hits = sum(
+                1
+                for value in operand_values
                 if any(
-                    abs(n - cn) < 0.0001
-                    for n in sent_nums
-                    for cn in self._extract_numbers(cs)
-                ):
-                    return cs.strip()
-            return (
-                best_chunk_text[:300] + "..."
-                if len(best_chunk_text) > 300
-                else best_chunk_text
+                    abs(ut.value - value)
+                    <= max(1e-9, 0.5 * 10 ** -ut.decimals)
+                    for ut in unit.tokens
+                )
             )
-        return None
+            overlap = len(claim_words & self._keywords(unit.body))
+            score = (
+                matched,
+                operand_hits,
+                overlap,
+                1 if unit.kind == "table_row" else 0,
+                -index,
+            )
+            if best_score is None or score > best_score:
+                best_score = score
+                best_index = index
+
+        return evidence[best_index].text if best_index is not None else None
 
     # ------------------------------------------------------------------
     # Claim splitting
@@ -482,13 +942,14 @@ class AnswerVerifier:
 
     _SEPARATOR_ROW = re.compile(r"\A\|?[\s:|\-]*\-[\s:|\-]*\|?\Z")
 
-    def _split_claims(self, answer: str) -> List[str]:
-        """Split prose into sentences, but verify each markdown table row alone.
+    def _split_claim_items(self, answer: str) -> List[Dict[str, Optional[str]]]:
+        """Split prose into sentences and table rows, keeping each table's header.
 
         A separator row (|:---|---:|) is pure formatting and never a claim.
         """
-        claims: List[str] = []
+        items: List[Dict[str, Optional[str]]] = []
         buffer: List[str] = []
+        table_header: Optional[str] = None
 
         def flush() -> None:
             if not buffer:
@@ -498,23 +959,33 @@ class AnswerVerifier:
             for sentence in re.split(r"(?<=[.!?])\s+", text):
                 sentence = sentence.strip()
                 if len(sentence) > 10:
-                    claims.append(sentence)
+                    items.append({"text": sentence, "table_header": None})
 
         for line in answer.splitlines():
             stripped = line.strip()
             if not stripped:
                 flush()
+                table_header = None
                 continue
             if stripped.startswith("|"):
+                flush()
                 if self._SEPARATOR_ROW.match(stripped):
                     continue
-                flush()
+                if table_header is None:
+                    table_header = stripped
+                    if len(stripped) > 10:
+                        items.append({"text": stripped, "table_header": None})
+                    continue
                 if len(stripped) > 10:
-                    claims.append(stripped)
+                    items.append({"text": stripped, "table_header": table_header})
             else:
+                table_header = None
                 buffer.append(stripped)
         flush()
-        return claims
+        return items
+
+    def _split_claims(self, answer: str) -> List[str]:
+        return [item["text"] or "" for item in self._split_claim_items(answer)]
 
     # ------------------------------------------------------------------
     # Main verification
@@ -524,24 +995,44 @@ class AnswerVerifier:
         self, answer: str, chunks: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
         claims: List[Dict[str, Any]] = []
-        sentences = self._split_claims(answer)
+        items = self._split_claim_items(answer)
+        evidence = self._evidence_units(chunks)
+        source_tokens = [token for unit in evidence for token in unit.tokens]
+        amounts = self._amount_items(evidence)
 
-        source_numbers = self._source_numbers(chunks)
-
-        for sent in sentences:
-            sent_nums = self._extract_numbers(sent)
+        for item in items:
+            sent = item["text"] or ""
+            claim_tokens = self._extract_tokens(sent)
+            sent_nums = [token.value for token in claim_tokens]
             has_math_word = bool(self.math_words_pattern.search(sent))
             has_operation = bool(self.operation_pattern.search(sent))
+            explicit_calc = bool(self.calc_cue_pattern.search(sent))
             has_increase = bool(self.increase_pattern.search(sent))
             has_decrease = bool(self.decrease_pattern.search(sent))
-
-            source_snippet = self._find_source_snippet(sent, chunks)
             equations = self._extract_equations(sent)
+
+            direct_indices: set = set()
+            matched_claim_tokens: List[NumberToken] = []
+            for token in claim_tokens:
+                hits = {
+                    index
+                    for index, unit in enumerate(evidence)
+                    if any(self._token_matches(token, source) for source in unit.tokens)
+                }
+                if hits:
+                    matched_claim_tokens.append(token)
+                    direct_indices.update(hits)
+            matched_ids = {id(token) for token in matched_claim_tokens}
+            missing = [
+                token for token in claim_tokens if id(token) not in matched_ids
+            ]
+            operand_values: set = set()
+            derivation_indices: set = set()
 
             status = "⚠️ Check Manually"
             details = "Semantic check needed."
 
-            if not sent_nums:
+            if not claim_tokens:
                 # A math word ("total", "margin") is not a numeric claim on its own.
                 status = "✅ No numeric claim"
                 details = "This sentence contains no numbers, so nothing numeric was checked."
@@ -549,124 +1040,88 @@ class AnswerVerifier:
             elif equations:
                 status, details = self._verify_equations(equations)
 
-            elif has_math_word:
-                direct_match = bool(sent_nums) and all(
-                    any(self._close(n, sn) for sn in source_numbers) for n in sent_nums
-                )
-
-                if direct_match:
-                    status = "✅ Verified"
-                    details = "Numbers match the source exactly."
-                elif sent_nums:
-                    derivation = (
-                        self._find_derivation(sent_nums[-1], chunks)
-                        if has_operation
-                        else None
-                    )
-                    if derivation:
-                        status = "✅ Calculated (Verified Operands)"
-                        details = (
-                            "Stated result is derivable from source operands: "
-                            f"{derivation}."
-                        )
-                    else:
-                        status = "❌ Hallucination"
-                        details = (
-                            "Calculated result cannot be produced from the source numbers."
-                        )
-                else:
-                    status = "❌ Hallucination"
-                    details = "Calculated numbers do not match any source operands."
-
             else:
                 direction_pair = self._direction_pair(sent)
+                contradicted = False
                 if direction_pair and (has_increase or has_decrease):
                     n1, n2 = direction_pair
                     if has_increase and n2 < n1:
+                        contradicted = True
                         status = "⚠️ Contradicted"
                         details = f"Claimed increase, but {n2} is less than {n1}."
                     elif has_decrease and n2 > n1:
+                        contradicted = True
                         status = "⚠️ Contradicted"
                         details = f"Claimed decrease, but {n2} is greater than {n1}."
-                    elif all(
-                        any(self._close(n, sn) for sn in source_numbers)
-                        for n in sent_nums
-                    ):
-                        status = "✅ Verified"
-                        details = "Numbers and direction match the source."
-                    elif source_snippet:
-                        status = "✅ Verified"
-                        details = "Numbers match the source exactly."
-                    else:
-                        status = "❌ Hallucination"
-                        details = "Claimed numbers not found in retrieved context."
 
-                elif source_snippet:
-                    if len(sent_nums) > 1:
-                        all_found = all(
-                            any(self._close(n, sn) for sn in source_numbers)
-                            for n in sent_nums
-                        )
-                        if all_found:
-                            status = "✅ Verified"
-                            details = "All numbers match the source exactly."
+                if not contradicted:
+                    if not missing:
+                        status = "✅ Verified"
+                        if direction_pair and (has_increase or has_decrease):
+                            details = "Numbers and direction match the source."
                         else:
-                            derivation = (
-                                self._find_derivation(sent_nums[-1], chunks)
-                                if has_operation
-                                else None
-                            )
-                            if derivation:
-                                status = "✅ Calculated (Verified Operands)"
-                                details = (
-                                    "Stated result is derivable from source operands: "
-                                    f"{derivation}."
-                                )
-                            else:
-                                status = "🧮 Partially Supported"
-                                details = "Some numbers match the source, but not all."
-                    else:
-                        only_number = sent_nums[0]
-                        direct_match = any(
-                            self._close(only_number, sn) for sn in source_numbers
-                        )
-                        if direct_match:
-                            status = "✅ Verified"
                             details = "Numbers match the source exactly."
-                        else:
-                            derivation = (
-                                self._find_derivation(only_number, chunks)
-                                if has_operation
-                                else None
+                    else:
+                        allow_amount_derivation = has_operation or explicit_calc
+                        (
+                            traces,
+                            remaining,
+                            operand_values,
+                            derivation_indices,
+                        ) = self._derive_missing(
+                            claim_tokens,
+                            missing,
+                            sent,
+                            matched_claim_tokens,
+                            evidence,
+                            amounts,
+                            allow_amount_derivation,
+                        )
+                        if not remaining:
+                            status = "✅ Calculated (Verified Operands)"
+                            details = (
+                                "Stated result is derivable from source operands: "
+                                + "; ".join(traces)
+                                + "."
                             )
-                            if derivation:
-                                status = "✅ Calculated (Verified Operands)"
+                        elif matched_claim_tokens:
+                            status = "🧮 Partially Supported"
+                            if traces:
+                                missing_text = ", ".join(
+                                    token.raw.strip() for token in remaining
+                                )
                                 details = (
-                                    "Stated result is derivable from source operands: "
-                                    f"{derivation}."
+                                    "Some numbers match the source; still unverified: "
+                                    f"{missing_text}."
                                 )
                             else:
-                                status = "🧮 Partially Supported"
-                                details = (
-                                    "Number is not directly in the source and could not "
-                                    "be derived from source operands."
+                                details = "Some numbers match the source, but not all."
+                        else:
+                            computed_claim = (
+                                has_math_word
+                                or explicit_calc
+                                or any(
+                                    token.unit in ("percent", "point")
+                                    for token in claim_tokens
                                 )
+                            )
+                            status = "❌ Hallucination"
+                            if computed_claim:
+                                details = (
+                                    "Calculated result cannot be produced from the "
+                                    "source numbers."
+                                )
+                            else:
+                                details = "Claimed numbers not found in retrieved context."
 
-                else:
-                    derivation = (
-                        self._find_derivation(sent_nums[-1], chunks)
-                        if sent_nums and has_operation
-                        else None
-                    )
-                    if derivation:
-                        status = "✅ Calculated (Verified Operands)"
-                        details = (
-                            "Stated result is derivable from source operands: "
-                            f"{derivation}."
-                        )
-                    else:
-                        status = "❌ Hallucination"
-                        details = "Claimed numbers not found in retrieved context."
+            source_snippet = self._select_source_snippet(
+                evidence,
+                direct_indices,
+                derivation_indices,
+                sent,
+                claim_tokens,
+                operand_values,
+            )
 
             claims.append(
                 {
