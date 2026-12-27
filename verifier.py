@@ -1,12 +1,35 @@
 import ast
 import re
+from dataclasses import dataclass
 from typing import List, Dict, Any, Optional, Tuple
 
 
+@dataclass(frozen=True)
+class NumberToken:
+    value: float
+    raw: str
+    unit: str  # "percent" | "point" | "amount" | "plain"
+    decimals: int
+    start: int = 0
+    end: int = 0
+
+
 class AnswerVerifier:
+    # Page/table/section references are citations, not numeric claims.
+    _REFERENCE_PATTERN = re.compile(
+        r"(?i)\b(?:pages?|pp?\.?|tables?|figures?|figs?\.?|sections?|secs?\.?|"
+        r"chapters?|appendices|appendix|exhibits?)\s*"
+        r"\d+(?:\s*(?:,|&|and|to|through|[–\-])\s*\d+)*"
+    )
+    _POINT_SUFFIX = re.compile(
+        r"(?i)^\s*(?:percentage\s+points?|pct\.?\s*points?|pp|pts?|points?)\b"
+    )
+    _SECTION_PREFIX = re.compile(r"(?m)^\s*\d{1,2}\.\s+(?=[A-Z])")
+
     def __init__(self) -> None:
         self.number_pattern: re.Pattern[str] = re.compile(
-            r"\b(?:[-+]?[£$€]?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?(?:%|[KMB])?)\b|(?<!\w)\(\s?[£$€]?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?\s?\)(?!\w)"
+            r"(?<!\w)(?:[-+]?[£$€]?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?(?:%|[KMBkmb])?(?!\w)"
+            r"|\(\s?[£$€]?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?\s?\)(?!\w))"
         )
 
         self.math_words_pattern: re.Pattern[str] = re.compile(
@@ -26,8 +49,13 @@ class AnswerVerifier:
             r"|(?<=\d)\s*[+\-*/÷×=]\s*(?=\d)"
         )
         self.increase_pattern: re.Pattern[str] = re.compile(
-            r"\b(increase[ds]?|rise|risen|rose|grew|growth|grow|up|higher|gain(?:ed)?|surge[ds]?)\b",
+            r"\b(increase[ds]?|rise|risen|rose|grew|growth|grow|up|higher|gain(?:ed)?|surge[ds]?|climb(?:s|ed|ing)?)\b",
             re.IGNORECASE,
+        )
+        # "calculated"/"computed"/"derived" mark a value as arithmetic output
+        # even when no symbol or operation word (+ - / divided) is present.
+        self.calc_cue_pattern: re.Pattern[str] = re.compile(
+            r"(?i)\b(?:calculated|computed|derived|converted)\b"
         )
         self.decrease_pattern: re.Pattern[str] = re.compile(
             r"\b(decrease[ds]?|drop(?:ped)?|fall|fell|decline[ds]?|down|lower|loss|slump(?:ed)?)\b",
@@ -123,23 +151,62 @@ class AnswerVerifier:
             text,
         )
 
-    def _extract_numbers(self, text: str) -> List[float]:
-        text = self._normalize_scale_words(text)
-        cleaned_text = re.sub(
-            r"(?i)\b(page|table|figure|section|chapter|appendix)\s*\d+", "", text
+    @staticmethod
+    def _decimals_from_raw(raw: str) -> int:
+        text = raw.strip()
+        if text.startswith("(") and text.endswith(")"):
+            text = text[1:-1]
+        text = text.replace(",", "").strip().lstrip("+-£$€ ").rstrip("%KMBkmb ")
+        if "." in text:
+            return len(text.split(".", 1)[1])
+        return 0
+
+    def _token_unit(self, raw: str, text: str, end: int) -> str:
+        stripped = raw.strip()
+        if stripped.endswith("%"):
+            return "percent"
+        if self._POINT_SUFFIX.match(text[end : end + 24]):
+            return "point"
+        if (
+            "£" in stripped
+            or "$" in stripped
+            or "€" in stripped
+            or "," in stripped
+            or stripped[-1:] in "KMBkmb"
+        ):
+            return "amount"
+        return "plain"
+
+    def _extract_tokens(self, text: str) -> List[NumberToken]:
+        normalized = self._normalize_scale_words(text)
+        cleaned = self._REFERENCE_PATTERN.sub(
+            lambda m: " " * len(m.group()), normalized
         )
-        nums: List[float] = []
-        for m in self.number_pattern.finditer(cleaned_text):
+        cleaned = self._SECTION_PREFIX.sub(lambda m: " " * len(m.group()), cleaned)
+        tokens: List[NumberToken] = []
+        for m in self.number_pattern.finditer(cleaned):
             val = self._normalize_number(m.group())
             if val is None:
                 continue
             # A plain 4-digit integer in a year phrase is a date, not a quantity.
             # Outside year context it is a real number ("1,950 units in 2025").
             if 1900 <= val <= 2099 and val == int(val):
-                if self._is_year_context(cleaned_text, m.start(), m.end()):
+                if self._is_year_context(cleaned, m.start(), m.end()):
                     continue
-            nums.append(val)
-        return nums
+            tokens.append(
+                NumberToken(
+                    value=val,
+                    raw=m.group(),
+                    unit=self._token_unit(m.group(), cleaned, m.end()),
+                    decimals=self._decimals_from_raw(m.group()),
+                    start=m.start(),
+                    end=m.end(),
+                )
+            )
+        return tokens
+
+    def _extract_numbers(self, text: str) -> List[float]:
+        return [token.value for token in self._extract_tokens(text)]
 
     # ------------------------------------------------------------------
     # Chunk text
@@ -168,13 +235,13 @@ class AnswerVerifier:
         return 0.5 * (10 ** -decimals)
 
     @classmethod
-    def _close(cls, a: float, b: float) -> bool:
-        """Tolerance is half a unit in the last printed digit, not a percentage.
+    def _close(cls, candidate: float, claimed: float) -> bool:
+        """Compare against the claimed value's printed precision, not both values'.
 
-        A 0.5% relative tolerance accepted £2,405,000 for £2,400,000; that is a
-        different number and must not be called a match.
+        Using the coarser of the two values let a decimal claim match an
+        integer candidate 0.5 away (31.4 accepted 31; 13.5 accepted 14).
         """
-        return abs(a - b) <= max(1e-9, cls._half_unit(a), cls._half_unit(b))
+        return abs(candidate - claimed) <= max(1e-9, cls._half_unit(claimed))
 
     @staticmethod
     def _format_number(value: float) -> str:
