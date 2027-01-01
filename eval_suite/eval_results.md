@@ -10,7 +10,7 @@
 - **Rewriter / Judge Model**: `gpt-6-luna` (judge prompt `v2`, 2 attempts)
 - **Pipeline Version**: `v4`; `TOP_K_RETRIEVE=25`, `TOP_K_FINAL=10`
 - **Actual Spend**: $0.0210 (≈ 6.3k T at 299,800 T/USD), including the one-question dry run — `claude-haiku-5-5` $0.0158 (51 requests), `gpt-6-luna` $0.0052 (104 requests). Balance 68,728 → 62,352 T.
-- **Report**: `eval_suite/eval_report.json` (per-question records, stage results, full run metadata)
+- **Report**: `eval_suite/baselines/phase0_fast_mode.json` (per-question records, stage results, full run metadata)
 
 ## Results
 
@@ -92,4 +92,4 @@ Roadmap Stable-English targets (gates before Persian): Recall@10 ≥ 0.90 ✓, M
 python eval_suite/run_eval.py
 ```
 
-Use a fresh build (`SKIP_BUILD=False`), `USE_LLM_CONTEXT=False`, `DISABLE_SEMANTIC_CACHE=True`. A one-question dry run (`--ids ns_01 --limit 1`) costs ≈ $0.0003. `eval_suite/eval_report.json` is the committed Phase 0 baseline; replace it only together with an updated `eval_results.md`.
+Use a fresh build (`SKIP_BUILD=False`), `USE_LLM_CONTEXT=False`, `DISABLE_SEMANTIC_CACHE=True`. A one-question dry run (`--ids ns_01 --limit 1`) costs ≈ $0.0003. `eval_suite/baselines/phase0_fast_mode.json` is the committed Phase 0 baseline; replace it only together with an updated `eval_results.md`. `run_eval.py` writes fresh runs to the ignored `eval_suite/eval_report.json` (override with `--report PATH`).

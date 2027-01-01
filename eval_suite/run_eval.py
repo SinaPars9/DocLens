@@ -1,7 +1,7 @@
 """DocLens evaluation harness.
 
 Runs the gold set in eval_suite/questions.json through RAGPipeline and writes
-eval_suite/eval_report.json with:
+eval_suite/eval_report.json (gitignored; override with --report) with:
 
 - run metadata (commit, models, prompts, PIPELINE_VERSION, config, build mode)
 - aggregate metrics (see eval_suite/eval_metrics.py for the definitions)
@@ -423,7 +423,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--report",
         default=str(Path(__file__).parent / "eval_report.json"),
-        help="Where to write the JSON report.",
+        help="Where to write the JSON report (default: ignored eval_suite/eval_report.json).",
     )
     return parser.parse_args(argv)
 
@@ -511,6 +511,7 @@ def run_evaluation(argv: Optional[List[str]] = None) -> int:
         report["by_level"] = em.group_by(records, "level")
 
     report_path = Path(args.report)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
