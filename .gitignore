@@ -28,6 +28,8 @@ context_cache
 eval_judge_cache
 ocr_cache/
 eval_report.json
+# The eval suite's report is committed as the Phase 0 baseline.
+!eval_suite/eval_report.json
 # ChromaDB vector database
 chroma_db/
 

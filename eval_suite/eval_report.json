@@ -1,0 +1,4359 @@
+{
+  "metadata": {
+    "timestamp_utc": "2027-01-01T12:04:08+00:00",
+    "git_commit": "e11857b",
+    "git_branch": "eval/phase0-baseline",
+    "gold_set": "eval_suite/questions.json",
+    "question_count": 50,
+    "selected_ids": [
+      "ns_01",
+      "ns_02",
+      "ns_03",
+      "ns_04",
+      "ns_05",
+      "ns_06",
+      "ns_07",
+      "ns_08",
+      "ns_09",
+      "ns_10",
+      "ns_11",
+      "ns_12",
+      "ns_13",
+      "ns_14",
+      "ns_15",
+      "ns_16",
+      "ns_17",
+      "ns_18",
+      "ns_19",
+      "ns_20",
+      "tf_01",
+      "tf_02",
+      "tf_03",
+      "tf_04",
+      "tf_05",
+      "tf_06",
+      "tf_07",
+      "tf_08",
+      "tf_09",
+      "tf_10",
+      "tf_11",
+      "tf_12",
+      "tf_13",
+      "tf_14",
+      "tf_15",
+      "sf_01",
+      "sf_02",
+      "sf_03",
+      "sf_04",
+      "sf_05",
+      "sf_06",
+      "sf_07",
+      "sf_08",
+      "sf_09",
+      "sf_10",
+      "sf_11",
+      "sf_12",
+      "sf_13",
+      "sf_14",
+      "sf_15"
+    ],
+    "skip_build": false,
+    "build_mode": "fast",
+    "semantic_cache_disabled": true,
+    "models": {
+      "generation": "claude-haiku-5-5",
+      "rewriter": "gpt-6-luna",
+      "judge": "gpt-6-luna"
+    },
+    "judge_prompt_version": "v2",
+    "judge_context_char_limit": 6000,
+    "pipeline_version": "v4",
+    "config": {
+      "TOP_K_RETRIEVE": 25,
+      "TOP_K_FINAL": 10
+    },
+    "index_document_id": "c83ebf5cc10d",
+    "token_note": "Token counts are chars/4 estimates. Actual spend for the run: read the APX24 account usage for this date."
+  },
+  "metrics": {
+    "total_questions": 50,
+    "answerable_questions": 44,
+    "abstention_questions": 6,
+    "judge_errors": 0,
+    "recall_at_10": 1.0,
+    "mrr_at_10": 0.8030303030303031,
+    "ndcg_at_10": 0.8526364064546381,
+    "answer_accuracy": 1.0,
+    "abstention_precision": 1.0,
+    "abstention_recall": 0.8333333333333334,
+    "abstention_counts": {
+      "true_positives": 5,
+      "false_positives": 0,
+      "false_negatives": 1
+    },
+    "faithfulness": 0.3333333333333333,
+    "verifier_pass_rate": 0.75,
+    "verifier_wrong_ok": {
+      "incorrect_checked": 0,
+      "missed_incorrect": 0,
+      "rate": null
+    },
+    "latency_p50_ms": 10978.331299993442,
+    "latency_p95_ms": 16210.977554996494,
+    "total_seconds": 602.8861889998661,
+    "approx_context_tokens": 62673,
+    "approx_answer_tokens": 6582
+  },
+  "by_category": {
+    "numerical": {
+      "total": 17,
+      "answerable": 17,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.8235294117647058,
+      "ndcg_at_10": 0.8683446768907598,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "comparison": {
+      "total": 4,
+      "answerable": 4,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.875,
+      "ndcg_at_10": 0.9077324383928644,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "simple": {
+      "total": 7,
+      "answerable": 7,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.8928571428571429,
+      "ndcg_at_10": 0.9186680797247704,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "abstention": {
+      "total": 6,
+      "answerable": 0,
+      "abstention": 6,
+      "recall_at_10": null,
+      "mrr_at_10": null,
+      "ndcg_at_10": null,
+      "answer_accuracy": null,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.8333333333333334
+    },
+    "followup": {
+      "total": 4,
+      "answerable": 4,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.5416666666666666,
+      "ndcg_at_10": 0.6577324383928644,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "table_extraction": {
+      "total": 2,
+      "answerable": 2,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "definition": {
+      "total": 5,
+      "answerable": 5,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.7666666666666667,
+      "ndcg_at_10": 0.8261859507142916,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "concept": {
+      "total": 5,
+      "answerable": 5,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.7166666666666667,
+      "ndcg_at_10": 0.7861353116146785,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    }
+  },
+  "by_document": {
+    "northstar_financial.pdf": {
+      "total": 20,
+      "answerable": 18,
+      "abstention": 2,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.7962962962962963,
+      "ndcg_at_10": 0.847881083730162,
+      "answer_accuracy": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.5
+    },
+    "transformers_paper.pdf": {
+      "total": 15,
+      "answerable": 13,
+      "abstention": 2,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.9230769230769231,
+      "ndcg_at_10": 0.9432199620879166,
+      "answer_accuracy": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 1.0
+    },
+    "safety_science.pdf": {
+      "total": 15,
+      "answerable": 13,
+      "abstention": 2,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.6923076923076923,
+      "ndcg_at_10": 0.7686371438244802,
+      "answer_accuracy": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 1.0
+    }
+  },
+  "questions": [
+    {
+      "id": "ns_01",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What was the on-time dispatch percentage in 2024?",
+      "expected_answer": "94.8%.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer matches the 2024 value shown in the table and confirmed in the text."
+      },
+      "judge_error": null,
+      "latency_ms": 45086.87070000451,
+      "approx_context_tokens": 1252,
+      "approx_answer_tokens": 88,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the on-time dispatch percentage in 2024?",
+          "expanded": [
+            "What percentage of dispatches were on time in 2024?",
+            "What was the 2024 percentage for on-time dispatches?",
+            "How high was the on-time dispatch rate in 2024?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            8,
+            9,
+            3
+          ],
+          "rerank_scores": [
+            6.067,
+            5.777,
+            -0.121,
+            -2.272,
+            -4.811
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "The on-time dispatch percentage in 2024 was **94.8%**.\n\nAccording to the table in **northstar_financial.pdf, Page 8**, the \"On-time dispatch %\" metric shows a 2024 result of 94.8% (compared with 97.5% in 2025, against a target of 98%). The accompanying text on the same page confirms this: \"On-time dispatch reached 97.5% in 2025, up from 94.8% in 2024.\"",
+          "error": null,
+          "latency_ms": 45086.9,
+          "approx_context_tokens": 1252,
+          "approx_answer_tokens": 88
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_02",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What was Northstar's return rate percentage in 2025?",
+      "expected_answer": "2.1%.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg_at_10": 0.6309297535714575
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 4,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected percentage, but the retrieved context does not support the return-rate figures or related claims."
+      },
+      "judge_error": null,
+      "latency_ms": 9802.139499981422,
+      "approx_context_tokens": 1499,
+      "approx_answer_tokens": 114,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was Northstar's return rate percentage in 2025?",
+          "expanded": [
+            "What percentage was Northstar's return rate in 2025?",
+            "What was the percentage of returns for Northstar in 2025?",
+            "In 2025, what was Northstar's return rate expressed as a percentage?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            8,
+            9,
+            3,
+            10,
+            5,
+            7,
+            4,
+            6
+          ],
+          "rerank_scores": [
+            4.304,
+            4.298,
+            4.164,
+            3.894,
+            3.783,
+            3.322,
+            2.298,
+            1.791,
+            1.761
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_10": 0.6309297535714575
+        },
+        "generation": {
+          "answer": "**Northstar's return rate in 2025 was 2.1%.**\n\nFrom the Fulfilment and Operations section on page 8 of *northstar_financial.pdf*: \"The return rate fell from 2.9% in 2024 to 2.1% in 2025.\"\n\nThe operational metrics table on the same page (page 8) confirms this: **Return rate % — 2.1% (2025 result)**, listed against 2.9% in 2024 and a target of 2%.\n\nSo the company came in below target by 0.1 percentage points, but improved on the prior year by 0.8 points.",
+          "error": null,
+          "latency_ms": 9802.1,
+          "approx_context_tokens": 1499,
+          "approx_answer_tokens": 114
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 4,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_03",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What was the average parcel weight in 2025?",
+      "expected_answer": "2.4 kg.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 2,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer gives the 2025 average parcel weight of 2.4 kg, consistent with the table."
+      },
+      "judge_error": null,
+      "latency_ms": 9086.327199998777,
+      "approx_context_tokens": 803,
+      "approx_answer_tokens": 38,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the average parcel weight in 2025?",
+          "expanded": [
+            "What was the average weight of parcels in 2025?",
+            "Find the average parcel weight for 2025.",
+            "What was the mean parcel weight in 2025?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            8,
+            9
+          ],
+          "rerank_scores": [
+            4.716,
+            -4.155,
+            -4.53
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**2.4 kg** — from the table in northstar_financial.pdf, Page 8 (2025 result). For comparison, the table also shows 2.6 kg for 2024 and a target of 2.5 kg.",
+          "error": null,
+          "latency_ms": 9086.3,
+          "approx_context_tokens": 803,
+          "approx_answer_tokens": 38
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 2,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_04",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What was Northstar's revenue in 2023?",
+      "expected_answer": "£1,850,000.",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected figure, but the retrieved context does not contain the 2023 revenue or the cited tables."
+      },
+      "judge_error": null,
+      "latency_ms": 11001.81829999201,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 185,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was Northstar's revenue in 2023?",
+          "expanded": [
+            "How much revenue did Northstar generate in 2023?",
+            "What was Northstar's total revenue for 2023?",
+            "What was the revenue reported by Northstar in 2023?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            7,
+            9,
+            2,
+            4,
+            5,
+            3,
+            8,
+            6
+          ],
+          "rerank_scores": [
+            7.892,
+            7.413,
+            7.385,
+            7.146,
+            6.824,
+            6.8,
+            6.412,
+            6.395
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "**Northstar's 2023 revenue was £1,850,000.**\n\nThis figure comes from the financial metrics table in `northstar_financial.pdf`, page 2, where the Revenue row reads: 2023 £1,850,000 | 2024 £2,100,000 | 2025 £2,400,000.\n\nThe same 2023 total is corroborated in two other tables in the same document:\n- **Product category table (page 4):** Total 2023 = £1,850,000 (Paper products £740,000 + Printer supplies £555,000 + Writing instruments £277,500 + Desk accessories £185,000 + Other products £92,500).\n- **Region table (page 5):** Total 2023 = £1,850,000 (North £560,000 + South £740,000 + East £280,000 + West £180,000 + Online only £90,000).\n\nNote: the quarterly breakdown on page 6 covers 2025 only, so the annual table is the source for 2023.",
+          "error": null,
+          "latency_ms": 11001.8,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 185
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_05",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What was the operating expenses figure for 2025?",
+      "expected_answer": "£708,000.",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The figure is supported by the table, but the claimed confirmation and expense categories are not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 6795.0965000200085,
+      "approx_context_tokens": 1499,
+      "approx_answer_tokens": 90,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the operating expenses figure for 2025?",
+          "expanded": [
+            "What were the operating expenses in 2025?",
+            "What was the 2025 operating expenses figure?",
+            "What amount was reported for operating expenses in 2025?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            3,
+            6,
+            10,
+            8
+          ],
+          "rerank_scores": [
+            2.914,
+            2.75,
+            2.013,
+            0.588,
+            0.061,
+            -1.361,
+            -1.702
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "The 2025 operating expenses figure was **£708,000**.\n\nThis comes from the financial metrics table in *northstar_financial.pdf*, Page 2 (Operating expenses row, 2025 column). The report's text on the same page confirms it: operating expenses reached £708,000 in 2025, covering staff costs, warehouse expenses, software subscriptions, marketing, and administration.",
+          "error": null,
+          "latency_ms": 6795.1,
+          "approx_context_tokens": 1499,
+          "approx_answer_tokens": 90
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_06",
+      "document": "northstar_financial.pdf",
+      "type": "comparison",
+      "level": "medium",
+      "question": "Which channel had a higher average order value, email or telephone, and by how much?",
+      "expected_answer": "Telephone had the higher average order value (£143 versus £116 for email), £27 higher.",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg_at_10": 0.6309297535714575
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 5,
+        "flagged": 2
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer correctly states that telephone was £27 higher than email, and the figures are supported by the context."
+      },
+      "judge_error": null,
+      "latency_ms": 8759.248099988326,
+      "approx_context_tokens": 1215,
+      "approx_answer_tokens": 103,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which channel had a higher average order value, email or telephone, and by how much?",
+          "expanded": [
+            "Compare the average order value for email and telephone. Which was higher, and what was the difference?",
+            "What were the average order values for the email and telephone channels, and how much higher was one than the other?",
+            "Between email and telephone, which channel had the greater average order value, and by what amount?"
+          ],
+          "decomposed": [
+            "What was the average order value for the email channel?",
+            "What was the average order value for the telephone channel?",
+            "Which channel had the higher average order value, email or telephone, and what was the difference?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            11,
+            3,
+            9,
+            6
+          ],
+          "rerank_scores": [
+            6.335,
+            5.595,
+            0.267,
+            -1.315,
+            -3.817
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_10": 0.6309297535714575
+        },
+        "generation": {
+          "answer": "**Telephone** had the higher average order value.\n\nFrom the table on page 3 of northstar_financial.pdf:\n- Email average order: **£116**\n- Telephone average order: **£143**\n\nCalculation: £143 − £116 = **£27**\n\nSo telephone's average order value was **£27 higher** than email's. This is also consistent with page 3's text noting that telephone orders recorded the highest average order value among the three channels.",
+          "error": null,
+          "latency_ms": 8759.2,
+          "approx_context_tokens": 1215,
+          "approx_answer_tokens": 103
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 5,
+          "flagged": 2
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_07",
+      "document": "northstar_financial.pdf",
+      "type": "comparison",
+      "level": "medium",
+      "question": "Which region generated more revenue in 2025, the North or the South?",
+      "expected_answer": "The South region generated more revenue (£960,000 versus £720,000 for the North).",
+      "expected_pages": [
+        5
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 7,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer correctly compares the regional revenues, but its additional claims about customer composition and revenue drivers are not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 12765.060199948493,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 177,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which region generated more revenue in 2025, the North or the South?",
+          "expanded": [
+            "Compare North and South revenue in 2025.",
+            "Which had higher revenue in 2025: the North or the South?",
+            "What were the North and South regions' revenues in 2025, and which was greater?"
+          ],
+          "decomposed": [
+            "What revenue did the North region generate in 2025?",
+            "What revenue did the South region generate in 2025?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            5,
+            7,
+            4,
+            8,
+            2,
+            3,
+            6
+          ],
+          "rerank_scores": [
+            7.723,
+            1.268,
+            -0.194,
+            -0.533,
+            -0.841,
+            -2.092,
+            -2.148,
+            -2.272
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**The South region generated more revenue in 2025.**\n\nAccording to the regional revenue table in **northstar_financial.pdf, Page 5**:\n\n| Region | 2025 revenue | Share |\n|---|---|---|\n| South | £960,000 | 40% |\n| North | £720,000 | 30% |\n\n**Difference (calculated):** £960,000 − £720,000 = **£240,000**\n\nThe South is also confirmed in the narrative on the same page of **northstar_financial.pdf (Page 5)**, which states the South region contributed the largest share of total revenue, driven by a high concentration of small businesses and government offices, while the North's growth was steady but slower, partly because its customer base skews toward larger corporate accounts with longer procurement cycles.",
+          "error": null,
+          "latency_ms": 12765.1,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 177
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 7,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_08",
+      "document": "northstar_financial.pdf",
+      "type": "comparison",
+      "level": "medium",
+      "question": "Which product category generated more revenue in 2025, paper products or printer supplies?",
+      "expected_answer": "Paper products generated more revenue (£960,000 versus £720,000 for printer supplies).",
+      "expected_pages": [
+        4
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer correctly identifies paper products and gives the supported 2025 revenues and difference."
+      },
+      "judge_error": null,
+      "latency_ms": 10838.777899974957,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 115,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which product category generated more revenue in 2025: paper products or printer supplies?",
+          "expanded": [
+            "What was the 2025 revenue for paper products compared with printer supplies?",
+            "In 2025, did paper products or printer supplies generate more revenue?",
+            "Compare the 2025 revenue of the paper products and printer supplies categories."
+          ],
+          "decomposed": [
+            "What revenue did the paper products category generate in 2025?",
+            "What revenue did the printer supplies category generate in 2025?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            4,
+            5,
+            3,
+            7,
+            8,
+            2
+          ],
+          "rerank_scores": [
+            8.12,
+            5.86,
+            4.331,
+            4.169,
+            4.145,
+            3.621,
+            2.686
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Paper products** generated more revenue in 2025.\n\nAccording to the product category table in northstar_financial.pdf (Page 4), 2025 revenue was:\n\n- **Paper products: £960,000** (40% of total revenue)\n- **Printer supplies: £720,000** (30% of total revenue)\n\nDifference: £960,000 − £720,000 = **£240,000**\n\nThis is also confirmed by the narrative in the same document (Page 4), which states that \"In 2025, paper products remained the largest category by revenue.\"",
+          "error": null,
+          "latency_ms": 10838.8,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 115
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_09",
+      "document": "northstar_financial.pdf",
+      "type": "simple",
+      "level": "medium",
+      "question": "Which customer service channel was the fastest based on response time?",
+      "expected_answer": "Web chat was the fastest channel, with a response time of less than one minute.",
+      "expected_pages": [
+        9
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 9,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer identifies web chat as fastest for response time and accurately explains the phone wait-time distinction."
+      },
+      "judge_error": null,
+      "latency_ms": 11304.33820001781,
+      "approx_context_tokens": 448,
+      "approx_answer_tokens": 178,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which customer service channel was the fastest based on response time?",
+          "expanded": [
+            "What customer service channel had the shortest response time?",
+            "Which customer service channel responded most quickly?",
+            "Based on response time, which customer service channel was fastest?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            9
+          ],
+          "rerank_scores": [
+            6.371,
+            -2.422
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Web chat** — the report states that its average response time of less than one minute made it the fastest channel (northstar_financial.pdf, p. 9, narrative section).\n\nSupporting figures from the table in northstar_financial.pdf, p. 9:\n\n| Channel | Response time |\n|---|---|\n| Email | 3.2 hours |\n| Phone | 28 seconds |\n| Web chat | < 1 minute |\n| In-person | Same day |\n\nOne caveat worth flagging: the table lists phone at 28 seconds, which is technically shorter than \"under one minute.\" The text resolves this by treating the 28 seconds as the *wait time before an advisor answered* rather than response time — so the document's stated conclusion is that **web chat is the fastest channel** for response time.",
+          "error": null,
+          "latency_ms": 11304.3,
+          "approx_context_tokens": 448,
+          "approx_answer_tokens": 178
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 9,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_10",
+      "document": "northstar_financial.pdf",
+      "type": "comparison",
+      "level": "medium",
+      "question": "How much higher was the independent professionals' average order value than the home offices' average order value?",
+      "expected_answer": "£400 higher (£800 for independent professionals versus £400 for home offices).",
+      "expected_pages": [
+        6
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The amounts and calculation are supported, but the claimed quotation from the truncated text is not present in the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 9395.896700036246,
+      "approx_context_tokens": 927,
+      "approx_answer_tokens": 111,
+      "stages": {
+        "rewrite": {
+          "standalone": "How much higher was the independent professionals' average order value than the home offices' average order value?",
+          "expanded": [
+            "What was the difference between the independent professionals' average order value and the home offices' average order value?",
+            "How much greater was the average order value for independent professionals compared with home offices?",
+            "Compare the average order values of independent professionals and home offices and calculate how much higher the independent professionals' value was."
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            6,
+            3,
+            11
+          ],
+          "rerank_scores": [
+            3.666,
+            1.78,
+            -0.114,
+            -1.417
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**£400 higher**\n\nAccording to the customer segment table in northstar_financial.pdf, Page 6, the average order values are:\n\n- **Independent professionals:** £800\n- **Home offices:** £400\n\nCalculation: £800 − £400 = **£400**\n\nThis is also consistent with the text on Page 6 of the same document, which states that independent professionals \"achieved the highest average order value of £800,\" while home offices had an \"average order value of £400.\"",
+          "error": null,
+          "latency_ms": 9395.9,
+          "approx_context_tokens": 927,
+          "approx_answer_tokens": 111
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_11",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "By how much did cost of goods sold increase from 2023 to 2025?",
+      "expected_answer": "£306,000 (from £1,110,000 to £1,416,000).",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 7,
+        "flagged": 3
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer is correct, but its claim that page 10 states COGS growth of £156,000 is not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 9020.390099962242,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 171,
+      "stages": {
+        "rewrite": {
+          "standalone": "By how much did cost of goods sold increase from 2023 to 2025?",
+          "expanded": [
+            "What was the increase in cost of goods sold between 2023 and 2025?",
+            "How much higher was cost of goods sold in 2025 than in 2023?",
+            "What is the change in cost of goods sold from 2023 to 2025?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            10,
+            4,
+            3,
+            7,
+            8
+          ],
+          "rerank_scores": [
+            7.264,
+            6.945,
+            5.107,
+            4.715,
+            3.593,
+            2.016,
+            1.677
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Cost of goods sold rose by £306,000 from 2023 to 2025** — an increase of about 27.6%.\n\n**Raw figures** (from the table on page 2 of *northstar_financial.pdf*):\n\n| Financial metric | 2023 | 2024 | 2025 |\n|---|---|---|---|\n| Cost of goods sold | £1,110,000 | £1,260,000 | £1,416,000 |\n\n**Calculation:**\n£1,416,000 − £1,110,000 = **£306,000**\n\nAs a percentage: £306,000 ÷ £1,110,000 ≈ 27.6%\n\n**Note on the report's own figure:** Page 10 of the same document (section 13, Key Metrics and Calculations, and its summary table) states COGS growth of £156,000 — but that figure is the **2024-to-2025** change (£1,416,000 − £1,260,000 = £156,000), not the 2023-to-2025 change you asked about.",
+          "error": null,
+          "latency_ms": 9020.4,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 171
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 7,
+          "flagged": 3
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_12",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What was the combined revenue from the three best-selling products in 2025?",
+      "expected_answer": "£255,000 (£100,000 + £80,000 + £75,000).",
+      "expected_pages": [
+        7
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 5,
+        "flagged": 2
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The context supports the £255,000 total, but does not give the individual £80,000 and £75,000 figures or the cited product-table details."
+      },
+      "judge_error": null,
+      "latency_ms": 10209.789299988188,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 101,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the combined revenue from the three best-selling products in 2025?",
+          "expanded": [
+            "What was the total revenue generated by the three best-selling products in 2025?",
+            "How much revenue did the top three best-selling products earn combined in 2025?",
+            "What was the combined 2025 revenue for the three products that sold the best?"
+          ],
+          "decomposed": [
+            "Which three products were the best-selling in 2025?",
+            "What was the combined revenue from those three products in 2025?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            8,
+            3,
+            7,
+            5,
+            4,
+            11,
+            2
+          ],
+          "rerank_scores": [
+            6.031,
+            4.527,
+            4.285,
+            3.283,
+            3.067,
+            2.524,
+            2.138
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "The three best-selling products by revenue in 2025 were:\n\n- **A4 Copy Paper 500 sheets:** £100,000\n- **HP Black Toner:** £80,000\n- **Ballpoint Pen Black (12 pack):** £75,000\n\nThese figures come from the product table in **northstar_financial.pdf, Page 7**.\n\n**Calculation:** £100,000 + £80,000 + £75,000 = **£255,000**\n\nSo, the combined revenue from the three best-selling products in 2025 was **£255,000**.",
+          "error": null,
+          "latency_ms": 10209.8,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 101
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 5,
+          "flagged": 2
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_13",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What was the combined 2025 revenue of the printer supplies and writing instruments categories?",
+      "expected_answer": "£1,080,000 (£720,000 + £360,000).",
+      "expected_pages": [
+        4
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 3,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The table gives both 2025 category revenues, and their stated sum is £1,080,000."
+      },
+      "judge_error": null,
+      "latency_ms": 7775.883700000122,
+      "approx_context_tokens": 1448,
+      "approx_answer_tokens": 57,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the combined 2025 revenue of the printer supplies and writing instruments categories?",
+          "expanded": [
+            "What were the 2025 revenues for the printer supplies and writing instruments categories combined?",
+            "What was the total 2025 revenue from printer supplies and writing instruments?",
+            "How much revenue did the printer supplies and writing instruments categories generate together in 2025?"
+          ],
+          "decomposed": [
+            "What was the 2025 revenue of the printer supplies category?",
+            "What was the 2025 revenue of the writing instruments category?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            5,
+            8,
+            4,
+            3
+          ],
+          "rerank_scores": [
+            6.976,
+            3.806,
+            3.503,
+            3.151,
+            1.728
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "According to the product category table in **northstar_financial.pdf, page 4**, 2025 revenue was:\n\n- **Printer supplies:** £720,000  \n- **Writing instruments:** £360,000  \n\nCombined revenue = £720,000 + £360,000 = **£1,080,000**.",
+          "error": null,
+          "latency_ms": 7775.9,
+          "approx_context_tokens": 1448,
+          "approx_answer_tokens": 57
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 3,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_14",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "challenging",
+      "question": "Northstar processed 4,800 orders in 2025. How many of those came from customers other than small businesses?",
+      "expected_answer": "2,400 orders (4,800 total minus 2,400 from small businesses).",
+      "expected_pages": [
+        6
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 3,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer is correct, but the claimed 240 independent-professional orders are not shown in the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 9583.843900007196,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 88,
+      "stages": {
+        "rewrite": {
+          "standalone": "Of the 4,800 orders Northstar processed in 2025, how many came from customers other than small businesses?",
+          "expanded": [
+            "How many of Northstar's 4,800 orders processed in 2025 came from customers other than small businesses?",
+            "For Northstar's 4,800 orders in 2025, what was the number of orders from customers other than small businesses?",
+            "How many orders did customers other than small businesses account for among the 4,800 orders Northstar processed in 2025?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            6,
+            8,
+            3,
+            5,
+            7,
+            2,
+            9
+          ],
+          "rerank_scores": [
+            6.082,
+            5.846,
+            4.647,
+            3.277,
+            2.309,
+            1.879,
+            1.494
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the customer segment table in **northstar_financial.pdf, Page 6**, total orders = **4,800** and small business orders = **2,400**.\n\nOrders from customers other than small businesses = 4,800 − 2,400 = **2,400 orders**.\n\nThis also matches the table breakdown: Home offices (1,440) + Schools (720) + Independent professionals (240) = **2,400**.",
+          "error": null,
+          "latency_ms": 9583.8,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 88
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 3,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_15",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What was Northstar's operating expenses as a percentage of its 2025 revenue?",
+      "expected_answer": "29.5% (£708,000 / £2,400,000).",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 4,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected figures, but the retrieved context does not provide the operating expenses or directly state the revenue total."
+      },
+      "judge_error": null,
+      "latency_ms": 7619.1880000405945,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 79,
+      "stages": {
+        "rewrite": {
+          "standalone": "What were Northstar's operating expenses as a percentage of its revenue in 2025?",
+          "expanded": [
+            "What percentage of Northstar's 2025 revenue was spent on operating expenses?",
+            "What was the ratio of Northstar's operating expenses to revenue in 2025?",
+            "How much of Northstar's revenue in 2025 went toward operating expenses, expressed as a percentage?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            3,
+            9,
+            8,
+            6,
+            4,
+            5,
+            7
+          ],
+          "rerank_scores": [
+            7.038,
+            6.012,
+            5.916,
+            4.905,
+            4.726,
+            4.652,
+            4.491,
+            3.845
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the table in **northstar_financial.pdf, Page 2**, Northstar's 2025 figures are:\n\n- **Operating expenses:** £708,000\n- **Revenue:** £2,400,000\n\nOperating expenses as a percentage of revenue = £708,000 ÷ £2,400,000 × 100 = **29.5%**\n\nThis is a calculation I performed using the raw figures from that table.",
+          "error": null,
+          "latency_ms": 7619.2,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 79
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 4,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_16",
+      "document": "northstar_financial.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "Marketing spend was £300,000 in 2025. What percentage of total revenue does this represent?",
+      "expected_answer": "12.5% of total revenue.",
+      "expected_pages": [
+        9
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer is correct and directly supported, but its claims about £2,400,000 total revenue and £708,000 operating expenses are not present in the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 9549.505000002682,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 166,
+      "stages": {
+        "rewrite": {
+          "standalone": "Marketing spend was £300,000 in 2025. What percentage of total revenue does this represent?",
+          "expanded": [
+            "What percentage of total revenue did the £300,000 marketing spend represent in 2025?",
+            "Calculate the £300,000 marketing spend in 2025 as a percentage of total revenue.",
+            "In 2025, what share of total revenue was spent on marketing, given marketing spend of £300,000?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            9,
+            10,
+            2,
+            11,
+            3,
+            4,
+            7
+          ],
+          "rerank_scores": [
+            8.077,
+            7.894,
+            5.184,
+            5.17,
+            4.228,
+            3.283,
+            2.11,
+            1.955
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**12.5%**\n\n**From the document (northstar_financial.pdf):**\n- Marketing and advertising spend in 2025: **£300,000** (Page 9, Section 12)\n- Total revenue in 2025: **£2,400,000** (Page 2, Section 2 — Financial Performance table)\n\n**Calculation:**\n£300,000 ÷ £2,400,000 = 0.125 = **12.5%**\n\nThe report states this figure directly on Page 9: \"Northstar spent £300,000 on marketing and advertising during 2025. This represents 12.5% of total revenue.\"\n\nNote: This is marketing spend specifically, which sits within Operating Expenses (£708,000, Page 2) — a separate line item that also includes staff costs, warehouse expenses, software subscriptions, and administration.",
+          "error": null,
+          "latency_ms": 9549.5,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 166
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "ns_17",
+      "document": "northstar_financial.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "What was Northstar's projected revenue for 2026?",
+      "expected_answer": "The report does not provide any revenue projection for 2026.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer reaches the expected conclusion, but its specific claims about"
+      },
+      "judge_error": null,
+      "latency_ms": 10461.447699985001,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 122,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was Northstar's projected revenue for 2026?",
+          "expanded": [
+            "What revenue did Northstar project for 2026?",
+            "What was Northstar's revenue forecast for 2026?",
+            "How much revenue was Northstar expected to generate in 2026?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            7,
+            9,
+            2,
+            5,
+            3,
+            6,
+            8,
+            4
+          ],
+          "rerank_scores": [
+            6.267,
+            6.005,
+            5.56,
+            5.529,
+            5.017,
+            4.611,
+            4.487,
+            4.47
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "The information is not in the provided context. The document (northstar_financial.pdf) covers 2025 performance—including revenue of £2,400,000 for 2025 and historical figures for 2023–2024—but it does not include any projected revenue figure for 2026.\n\nThe only 2026 reference is a qualitative note on page 3 of northstar_financial.pdf stating that management planned to improve product descriptions and make reordering common items easier during 2026, with no associated revenue projection.",
+          "error": null,
+          "latency_ms": 10461.4,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 122
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": false,
+      "faithful": false
+    },
+    {
+      "id": "ns_18",
+      "document": "northstar_financial.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "How many individual suppliers does Northstar list as working with the company in this report?",
+      "expected_answer": "The report does not state the number of suppliers Northstar works with.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": false,
+        "matches_expected": false,
+        "context_supports": false,
+        "faithful": true,
+        "reason": ""
+      },
+      "judge_error": null,
+      "latency_ms": 11548.023400013335,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 119,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to this report, how many individual suppliers does Northstar list as working with the company?",
+          "expanded": [
+            "How many individual suppliers does Northstar list as working with the company in the report?",
+            "What is the number of individual suppliers Northstar says work with the company in this report?",
+            "According to the report, how many individual suppliers does Northstar identify as working with the company?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            5,
+            7,
+            1,
+            6,
+            3,
+            8
+          ],
+          "rerank_scores": [
+            2.514,
+            0.957,
+            0.194,
+            -0.371,
+            -0.524,
+            -0.553,
+            -0.79
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "The report does not list any individual suppliers or give a count of suppliers Northstar works with.\n\nIt refers to suppliers only in general terms—for example, noting \"occasional supplier delays\" (Page 2) and that management uses its top-selling products list \"to negotiate better terms with suppliers\" (Page 7)—but no supplier names, number, or supplier section is included in the provided context. So the specific count of individual suppliers is not in the provided context.",
+          "error": null,
+          "latency_ms": 11548.0,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 119
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": true,
+      "answer_correct": true,
+      "faithful": null
+    },
+    {
+      "id": "ns_19",
+      "document": "northstar_financial.pdf",
+      "type": "followup",
+      "level": "medium",
+      "question": "What about 2024?",
+      "expected_answer": "The on-time dispatch percentage in 2024 was 94.8%.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "What was Northstar's on-time dispatch percentage in 2025?"
+        },
+        {
+          "role": "assistant",
+          "content": "The on-time dispatch percentage in 2025 was 96.1%."
+        }
+      ],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 2,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer gives the expected 2024 value of 94.8%, and all factual claims are supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 8758.705199987162,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 98,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was Northstar's on-time dispatch percentage in 2024?",
+          "expanded": [
+            "Northstar's on-time dispatch percentage for 2024",
+            "What percentage of Northstar's dispatches were on time in 2024?",
+            "Northstar on-time dispatch performance in 2024"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            8,
+            9,
+            3,
+            2,
+            5,
+            6,
+            7,
+            4
+          ],
+          "rerank_scores": [
+            6.916,
+            4.078,
+            2.539,
+            2.455,
+            1.26,
+            0.387,
+            -0.75,
+            -0.885,
+            -1.361
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "Northstar's on-time dispatch percentage in 2024 was **94.8%**, per the operational metrics table in *northstar_financial.pdf* (page 8); the same figure is repeated in the Fulfilment and Operations narrative on that page as \"up from 94.8% in 2024.\"\n\nOne correction to my previous reply: the 2025 figure is actually **97.5%** (94.8% → 97.5%, against a 98% target), not the 96.1% I stated earlier.",
+          "error": null,
+          "latency_ms": 8758.7,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 98
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 2,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "ns_20",
+      "document": "northstar_financial.pdf",
+      "type": "followup",
+      "level": "medium",
+      "question": "And for 2023?",
+      "expected_answer": "Northstar's revenue in 2023 was £1,850,000.",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "What was Northstar's revenue in 2025?"
+        },
+        {
+          "role": "assistant",
+          "content": "Northstar's revenue in 2025 was £2,400,000."
+        }
+      ],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 1,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected revenue, but the retrieved context does not contain the 2023 total or the cited financial metric table."
+      },
+      "judge_error": null,
+      "latency_ms": 12768.145899986848,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 40,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was Northstar's revenue in 2023?",
+          "expanded": [
+            "What was Northstar's total revenue in 2023?",
+            "How much revenue did Northstar generate in 2023?",
+            "What was Northstar's 2023 revenue amount?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            7,
+            9,
+            2,
+            4,
+            5,
+            3,
+            6
+          ],
+          "rerank_scores": [
+            7.892,
+            7.413,
+            7.385,
+            7.146,
+            6.824,
+            6.8,
+            6.395
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "Northstar's revenue in 2023 was **£1,850,000** — per the financial metric table in northstar_financial.pdf, page 2 (which lists 2023, 2024, and 2025 side by side).",
+          "error": null,
+          "latency_ms": 12768.1,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 40
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 1,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_01",
+      "document": "transformers_paper.pdf",
+      "type": "table_extraction",
+      "level": "easy",
+      "question": "According to the Heads table, what are the example datasets used for Sequence Classification?",
+      "expected_answer": "GLUE, SST, MNLI",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The generated answer correctly lists GLUE, SST, and MNLI, all of which appear in the Sequence Classification row of the retrieved Heads table."
+      },
+      "judge_error": null,
+      "latency_ms": 24669.023099995684,
+      "approx_context_tokens": 637,
+      "approx_answer_tokens": 62,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to the Heads table, what are the example datasets used for Sequence Classification?",
+          "expanded": [
+            "What example datasets does the Heads table list for Sequence Classification?",
+            "Which datasets are given as examples for Sequence Classification in the Heads table?",
+            "According to the Heads table, which example datasets are associated with Sequence Classification?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            3,
+            4
+          ],
+          "rerank_scores": [
+            1.582,
+            -3.556
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the Heads table in transformers_paper.pdf (page 3), the example datasets listed for **Sequence Classification** are:\n\n- **GLUE**\n- **SST**\n- **MNLI**\n\n(The same table row lists the head's tasks as Classification and Sentiment Analysis.)",
+          "error": null,
+          "latency_ms": 24669.0,
+          "approx_context_tokens": 637,
+          "approx_answer_tokens": 62
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "tf_02",
+      "document": "transformers_paper.pdf",
+      "type": "simple",
+      "level": "easy",
+      "question": "Who are the authors of the Transformers library paper?",
+      "expected_answer": "Thomas Wolf, Lysandre Debut, Victor Sanh, et al. (Hugging Face)",
+      "expected_pages": [
+        1
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer accurately lists the authors and their Hugging Face affiliation as provided in the context."
+      },
+      "judge_error": null,
+      "latency_ms": 10563.051500008442,
+      "approx_context_tokens": 1275,
+      "approx_answer_tokens": 127,
+      "stages": {
+        "rewrite": {
+          "standalone": "Who are the authors of the Transformers library paper?",
+          "expanded": [
+            "What are the names of the authors of the paper introducing the Transformers library?",
+            "Who authored the research paper about the Transformers library?",
+            "Which researchers wrote the Transformers library paper?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            1,
+            2,
+            6,
+            7
+          ],
+          "rerank_scores": [
+            3.111,
+            0.294,
+            -2.106,
+            -2.247
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "The authors are listed on page 1 of **transformers_paper.pdf** (\"Transformers: State-of-the-Art Natural Language Processing\"):\n\nThomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony Moi, Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer, Patrick von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven Le Scao, Sylvain Gugger, Mariama Drame, Quentin Lhoest, and Alexander M. Rush.\n\nThey are affiliated with Hugging Face, Brooklyn, USA.",
+          "error": null,
+          "latency_ms": 10563.1,
+          "approx_context_tokens": 1275,
+          "approx_answer_tokens": 127
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "tf_03",
+      "document": "transformers_paper.pdf",
+      "type": "simple",
+      "level": "easy",
+      "question": "Under which license is the Transformers library released?",
+      "expected_answer": "Apache 2.0 license",
+      "expected_pages": [
+        1
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 1,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected license, but the retrieved context does not state that the library uses Apache 2.0."
+      },
+      "judge_error": null,
+      "latency_ms": 8094.326700025704,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 42,
+      "stages": {
+        "rewrite": {
+          "standalone": "Under which license is the Transformers library released?",
+          "expanded": [
+            "What license governs the release of the Transformers library?",
+            "What is the open source license for the Transformers library?",
+            "Which software license applies to the Transformers library?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            1,
+            4,
+            2,
+            6,
+            5
+          ],
+          "rerank_scores": [
+            5.661,
+            0.658,
+            -0.394,
+            -0.524,
+            -3.444
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the paper (transformers_paper.pdf, Page 1, Introduction), the Transformers library is released under the **Apache 2.0 license** and is available on GitHub.",
+          "error": null,
+          "latency_ms": 8094.3,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 42
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 1,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_04",
+      "document": "transformers_paper.pdf",
+      "type": "definition",
+      "level": "easy",
+      "question": "According to Figure 2's Heads table, what are the example datasets listed for the Masked LM head?",
+      "expected_answer": "Wikitext, C4",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 2,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer correctly identifies Wikitext and C4, and all additional claims are supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 10510.615099978168,
+      "approx_context_tokens": 637,
+      "approx_answer_tokens": 51,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Figure 2's Heads table, what are the example datasets listed for the Masked LM head?",
+          "expanded": [
+            "What example datasets does the Masked LM head list in the Heads table of Figure 2?",
+            "Which datasets are given as examples for the Masked LM head in Figure 2's Heads table?",
+            "In Figure 2's Heads table, what example datasets are associated with the Masked LM head?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            3,
+            4
+          ],
+          "rerank_scores": [
+            -0.131,
+            -4.795
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "In Figure 2's Heads table (from `transformers_paper.pdf`, page 3), the Masked LM row lists the example datasets as **Wikitext and C4**. The row also notes: Input `x1:N\\n`, Output `xn ∈V`, Task = Pretraining.",
+          "error": null,
+          "latency_ms": 10510.6,
+          "approx_context_tokens": 637,
+          "approx_answer_tokens": 51
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 2,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "tf_05",
+      "document": "transformers_paper.pdf",
+      "type": "definition",
+      "level": "easy",
+      "question": "According to Figure 2, which tokenizer is used by GPT-2?",
+      "expected_answer": "Byte-Level BPE",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg_at_10": 0.6309297535714575
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 11,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected answer, but the retrieved context truncates the tokenizer table before showing that GPT-2 uses Byte-Level BPE."
+      },
+      "judge_error": null,
+      "latency_ms": 10193.53059999412,
+      "approx_context_tokens": 1275,
+      "approx_answer_tokens": 116,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Figure 2, which tokenizer is used by GPT-2?",
+          "expanded": [
+            "What tokenizer does GPT-2 use according to Figure 2?",
+            "According to Figure 2, identify the tokenizer used for GPT-2.",
+            "Which tokenizer is associated with GPT-2 in Figure 2?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            4,
+            3,
+            2,
+            6
+          ],
+          "rerank_scores": [
+            2.599,
+            2.237,
+            0.125,
+            -2.654
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_10": 0.6309297535714575
+        },
+        "generation": {
+          "answer": "According to Figure 2 in **transformers_paper.pdf (page 3)**, the Tokenizers table lists **Byte-Level BPE** with the example use **GPT-2**.\n\nFor reference, the full tokenizer table from that page:\n\n| Tokenizer | Example use |\n|---|---|\n| Character-Level BPE | NMT, GPT |\n| **Byte-Level BPE** | **GPT-2** |\n| WordPiece | BERT |\n| SentencePiece | XLNet |\n| Unigram | LM |\n| Character | Reformer |\n| Custom | Bio-Chem |\n\nSo GPT-2 uses the **Byte-Level BPE** tokenizer.",
+          "error": null,
+          "latency_ms": 10193.5,
+          "approx_context_tokens": 1275,
+          "approx_answer_tokens": 116
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 11,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_06",
+      "document": "transformers_paper.pdf",
+      "type": "definition",
+      "level": "easy",
+      "question": "Which tokenizer does BERT use, according to Figure 2?",
+      "expected_answer": "WordPiece",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 11,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected tokenizer, but the retrieved context truncates Figure 2 before showing the Tokenizers table."
+      },
+      "judge_error": null,
+      "latency_ms": 10685.010900022462,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 114,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which tokenizer does BERT use, according to Figure 2?",
+          "expanded": [
+            "According to Figure 2, what tokenizer does BERT use?",
+            "What tokenizer is used by BERT in Figure 2?",
+            "Which tokenizer is identified for BERT in Figure 2?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            3,
+            4,
+            5,
+            2,
+            6
+          ],
+          "rerank_scores": [
+            1.22,
+            1.177,
+            -0.138,
+            -1.024,
+            -3.555
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the Tokenizers table in **Figure 2** of `transformers_paper.pdf` (page 3), BERT uses **WordPiece**.\n\nThe table lists the following tokenizers alongside their example uses:\n\n| Tokenizer | Example Uses |\n|---|---|\n| Character-Level BPE | NMT, GPT |\n| Byte-Level BPE | GPT-2 |\n| **WordPiece** | **BERT** |\n| SentencePiece | XLNet |\n| Unigram | LM |\n| Character | Reformer |\n| Custom | Bio-Chem |\n\nSo, per Figure 2, BERT's tokenizer is **WordPiece**.",
+          "error": null,
+          "latency_ms": 10685.0,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 114
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 11,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_07",
+      "document": "transformers_paper.pdf",
+      "type": "simple",
+      "level": "easy",
+      "question": "How many user models did the Model Hub contain at the time the paper was written?",
+      "expected_answer": "2,097 user models",
+      "expected_pages": [
+        4
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer gives the correct number, but the retrieved context does not contain the quoted statement or the figure 2,097."
+      },
+      "judge_error": null,
+      "latency_ms": 15195.90359996073,
+      "approx_context_tokens": 1275,
+      "approx_answer_tokens": 70,
+      "stages": {
+        "rewrite": {
+          "standalone": "How many user models did the Model Hub contain at the time the paper was written?",
+          "expanded": [
+            "What was the number of user models in the Model Hub when the paper was written?",
+            "How many user models were available in the Model Hub at the time of the paper's publication?",
+            "At the time the paper was written, what was the total number of user models contained in the Model Hub?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            4,
+            5,
+            2,
+            1
+          ],
+          "rerank_scores": [
+            3.358,
+            -0.696,
+            -4.265,
+            -4.581
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to **transformers_paper.pdf, Page 4** (text, not a table), the paper states:\n\n> \"This hub now contains **2,097 user models**, both pretrained and fine-tuned, from across the community.\"\n\nSo the Model Hub contained **2,097 user models** at the time the paper was written.",
+          "error": null,
+          "latency_ms": 15195.9,
+          "approx_context_tokens": 1275,
+          "approx_answer_tokens": 70
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_08",
+      "document": "transformers_paper.pdf",
+      "type": "concept",
+      "level": "easy",
+      "question": "According to the paper, how many external contributors supported the Transformers library at the time of publication?",
+      "expected_answer": "Over 400 external contributors.",
+      "expected_pages": [
+        1
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 1,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer gives the expected number, but the retrieved context does not contain the claim about over 400 external contributors."
+      },
+      "judge_error": null,
+      "latency_ms": 11724.354100006167,
+      "approx_context_tokens": 956,
+      "approx_answer_tokens": 54,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to the paper, how many external contributors supported the Transformers library at the time of publication?",
+          "expanded": [
+            "How many external contributors supported the Transformers library at the time the paper was published?",
+            "According to the paper, what was the number of external contributors supporting the Transformers library at publication?",
+            "What number of external contributors did the paper report as supporting the Transformers library at the time of publication?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            1,
+            2,
+            4
+          ],
+          "rerank_scores": [
+            2.676,
+            -3.397,
+            -4.355
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the paper, Transformers was maintained by the Hugging Face team \"with support from a vibrant community of over 400 external contributors\" — stated in the Introduction on page 1 of transformers_paper.pdf.",
+          "error": null,
+          "latency_ms": 11724.4,
+          "approx_context_tokens": 956,
+          "approx_answer_tokens": 54
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 1,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_09",
+      "document": "transformers_paper.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What speedup did ONNX achieve for the BERT, RoBERTa, and GPT-2 models when converting them from the Transformers library?",
+      "expected_answer": "Nearly a 4x speedup.",
+      "expected_pages": [
+        6
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 4,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer matches the expected speedup, but the retrieved context does not contain the claimed ONNX result or supporting quotation."
+      },
+      "judge_error": null,
+      "latency_ms": 13500.460800016299,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 199,
+      "stages": {
+        "rewrite": {
+          "standalone": "What speedup did ONNX achieve for the BERT, RoBERTa, and GPT-2 models when converting them from the Transformers library?",
+          "expanded": [
+            "How much speedup did ONNX provide when converting BERT, RoBERTa, and GPT-2 models from the Transformers library?",
+            "What were the ONNX speedups for BERT, RoBERTa, and GPT-2 after conversion from the Transformers library?",
+            "For BERT, RoBERTa, and GPT-2 models converted from the Transformers library, what speedup did ONNX achieve?"
+          ],
+          "decomposed": [
+            "What speedup did ONNX achieve for the BERT model when converting it from the Transformers library?",
+            "What speedup did ONNX achieve for the RoBERTa model when converting it from the Transformers library?",
+            "What speedup did ONNX achieve for the GPT-2 model when converting it from the Transformers library?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            6,
+            4,
+            3,
+            2,
+            5,
+            7,
+            1
+          ],
+          "rerank_scores": [
+            7.007,
+            0.659,
+            -0.935,
+            -2.495,
+            -3.75,
+            -4.976,
+            -4.995
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Nearly a 4x speedup** overall — per [transformers_paper.pdf, p. 6], in the Deployment section, the paper states that experiments were run in collaboration with the ONNX team to optimize BERT, RoBERTa, and GPT-2 from the Transformers library, and that \"using this intermediate format, ONNX was able to achieve nearly a 4x speedup on this model.\"\n\nTwo caveats worth flagging:\n- The paper gives a single aggregate figure (\"nearly a 4x\"), not separate speedup numbers for BERT, RoBERTa, and GPT-2 individually.\n- The underlying measurements are presented in Figure 4 of that page (\"Experiments with Transformers inference in collaboration with ONNX\"), but the figure itself is an image; the document text provided contains only its caption, so any per-model values shown there aren't available here.",
+          "error": null,
+          "latency_ms": 13500.5,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 199
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 4,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_10",
+      "document": "transformers_paper.pdf",
+      "type": "concept",
+      "level": "easy",
+      "question": "Which three building blocks fully define every model in the Transformers library, according to the Library Design section?",
+      "expected_answer": "A tokenizer, a transformer, and a head.",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The generated answer matches the expected answer, but the retrieved context does not contain the stated three building blocks or support the added factual descriptions."
+      },
+      "judge_error": null,
+      "latency_ms": 11279.313599981833,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 118,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which three building blocks fully define every model in the Transformers library, according to the Library Design section?",
+          "expanded": [
+            "What are the three building blocks that fully define every model in the Transformers library, as described in the Library Design section?",
+            "According to the Transformers Library Design section, which three components define every model?",
+            "Which three foundational building blocks are used to fully define all models in the Transformers library?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            1,
+            5,
+            4,
+            6
+          ],
+          "rerank_scores": [
+            6.468,
+            -0.779,
+            -1.582,
+            -1.673,
+            -3.212
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to the Library Design section (transformers_paper.pdf, page 2), every model in the Transformers library is fully defined by three building blocks:\n\n1. **(a) A tokenizer** — converts raw text to sparse index encodings.\n2. **(b) A transformer** — transforms sparse indices to contextual embeddings.\n3. **(c) A head** — uses contextual embeddings to make a task-specific prediction.\n\nThe paper notes that \"most user needs can be addressed with these three components.\"",
+          "error": null,
+          "latency_ms": 11279.3,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 118
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_11",
+      "document": "transformers_paper.pdf",
+      "type": "simple",
+      "level": "medium",
+      "question": "Which company's framework 'Jiant' allowed researchers to experiment with different pretraining methods for Transformers, according to the Community Case Studies section?",
+      "expected_answer": "Researchers at NYU developed Jiant.",
+      "expected_pages": [
+        6
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 2,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The context supports Jiant's purpose but does not identify the researchers as being from NYU."
+      },
+      "judge_error": null,
+      "latency_ms": 12866.52810004307,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 95,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which company's framework 'Jiant' allowed researchers to experiment with different pretraining methods for Transformers, according to the Community Case Studies section?",
+          "expanded": [
+            "According to the Community Case Studies section, what company developed the 'Jiant' framework that allowed researchers to experiment with different pretraining methods for Transformers?",
+            "Which company created 'Jiant', the framework described in the Community Case Studies section as enabling experimentation with different pretraining methods for Transformers?",
+            "What company is associated with the 'Jiant' framework for experimenting with different pretraining methods for Transformers, according to the Community Case Studies section?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            6,
+            5,
+            1,
+            2,
+            4
+          ],
+          "rerank_scores": [
+            5.72,
+            2.315,
+            2.097,
+            0.631,
+            0.389
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**NYU (New York University)** — the researchers there developed and used the Jiant framework, which according to the Community Case Studies section (Case 2: Task Trainers) \"allows them to experiment with different ways of pretraining models and comparing their outputs,\" using the Transformers API as a generic front-end for fine-tuning.\n\nSource: *transformers_paper.pdf*, page 6.",
+          "error": null,
+          "latency_ms": 12866.5,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 95
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 2,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "tf_12",
+      "document": "transformers_paper.pdf",
+      "type": "table_extraction",
+      "level": "easy",
+      "question": "According to Figure 2's Heads table, what are the example datasets listed for the Conditional Generation head?",
+      "expected_answer": "WMT, IWSLT, CNN/DM, XSum",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The generated answer lists the four datasets shown for Conditional Generation, and the retrieved context supports them."
+      },
+      "judge_error": null,
+      "latency_ms": 15417.918199964333,
+      "approx_context_tokens": 637,
+      "approx_answer_tokens": 119,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Figure 2's Heads table, what example datasets are listed for the Conditional Generation head?",
+          "expanded": [
+            "What example datasets does the Conditional Generation head list in Figure 2's Heads table?",
+            "Which example datasets are associated with the Conditional Generation head in Figure 2's Heads table?",
+            "In Figure 2's Heads table, what datasets are given as examples for the Conditional Generation head?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            3,
+            4
+          ],
+          "rerank_scores": [
+            0.851,
+            -2.224
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Conditional Generation — Ex. Datasets (Figure 2, Heads table, `transformers_paper.pdf`, Page 3):**\n\n- **WMT**\n- **IWSLT**\n- **CNN/DM**\n- **XSum**\n\nThese align with that row's listed tasks — **Translation** (WMT, IWSLT) and **Summarization** (CNN/DM, XSum). Note that in the page 3 text extraction the dataset column for this row is slightly displaced, appearing at the end of the table block as \"WMT, IWSLT, CNN/DM, XSum,\" but it corresponds to the Conditional Generation row.",
+          "error": null,
+          "latency_ms": 15417.9,
+          "approx_context_tokens": 637,
+          "approx_answer_tokens": 119
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "tf_13",
+      "document": "transformers_paper.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "What is the exact download count for DistilBERT as of May 2020?",
+      "expected_answer": "The paper does not state a specific download count for DistilBERT.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": false,
+        "matches_expected": false,
+        "context_supports": false,
+        "faithful": true,
+        "reason": "The response correctly notes that the provided context lacks a specific download count, but it does not convey the expected answer that the paper does not state one."
+      },
+      "judge_error": null,
+      "latency_ms": 10954.844299994875,
+      "approx_context_tokens": 637,
+      "approx_answer_tokens": 67,
+      "stages": {
+        "rewrite": {
+          "standalone": "What is the exact download count for DistilBERT as of May 2020?",
+          "expanded": [
+            "How many downloads did DistilBERT have as of May 2020?",
+            "What was DistilBERT's exact number of downloads in May 2020?",
+            "What is the precise DistilBERT download count recorded by May 2020?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            3
+          ],
+          "rerank_scores": [
+            -2.205,
+            -4.814
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "The exact download count for DistilBERT as of May 2020 is not in the provided context. The document references Figure 1, “Average daily unique downloads of the most downloaded pretrained models, Oct. 2019 to May 2020,” but the figure’s numeric values are not included.",
+          "error": null,
+          "latency_ms": 10954.8,
+          "approx_context_tokens": 637,
+          "approx_answer_tokens": 67
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": true,
+      "answer_correct": true,
+      "faithful": null
+    },
+    {
+      "id": "tf_14",
+      "document": "transformers_paper.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "What is the maximum context length supported by the GPT-2 model in the Transformers library?",
+      "expected_answer": "The paper does not specify a maximum context length for GPT-2.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 4,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": false,
+        "matches_expected": false,
+        "context_supports": false,
+        "faithful": true,
+        "reason": "The answer says the information is unavailable, while the retrieved context does not establish that the paper lacks a specified maximum context length."
+      },
+      "judge_error": null,
+      "latency_ms": 10600.229699979536,
+      "approx_context_tokens": 1499,
+      "approx_answer_tokens": 149,
+      "stages": {
+        "rewrite": {
+          "standalone": "What is the maximum context length supported by the GPT-2 model in the Transformers library?",
+          "expanded": [
+            "What is the maximum sequence length supported by GPT-2 in the Transformers library?",
+            "What is GPT-2's maximum context window in the Transformers library?",
+            "How many tokens can GPT-2 process as context in the Transformers library?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            6,
+            4,
+            3,
+            1,
+            2,
+            5
+          ],
+          "rerank_scores": [
+            2.069,
+            1.247,
+            0.324,
+            0.305,
+            0.042,
+            -1.691
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "The provided context doesn't contain that figure. The Transformers paper only notes in general terms that \"most pretrained Transformer models have a maximum sequence length\" and that tokenizers handle maximum-length truncation (transformers_paper.pdf, Page 4) — it never states GPT-2's specific maximum context length, nor does any other passage in the supplied pages mention it.\n\nSo: the information is not in the provided context. (For reference, GPT-2's positional embeddings in the original model and in Transformers cap the context at 1024 tokens — but that's outside what the document says.)",
+          "error": null,
+          "latency_ms": 10600.2,
+          "approx_context_tokens": 1499,
+          "approx_answer_tokens": 149
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 4,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": true,
+      "answer_correct": true,
+      "faithful": null
+    },
+    {
+      "id": "tf_15",
+      "document": "transformers_paper.pdf",
+      "type": "followup",
+      "level": "medium",
+      "question": "What tokenizer does BERT use?",
+      "expected_answer": "WordPiece.",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "Which tokenizer does GPT-2 use according to Figure 2?"
+        },
+        {
+          "role": "assistant",
+          "content": "GPT-2 uses Byte-Level BPE."
+        }
+      ],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg_at_10": 0.6309297535714575
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 1,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The answer is correct, but the retrieved context does not show the Tokenizers table entry stating that BERT uses WordPiece."
+      },
+      "judge_error": null,
+      "latency_ms": 9797.209999989718,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 26,
+      "stages": {
+        "rewrite": {
+          "standalone": "What tokenizer does BERT use according to Figure 2?",
+          "expanded": [
+            "Which tokenizer does BERT use according to Figure 2?",
+            "According to Figure 2, what type of tokenizer does BERT use?",
+            "What is the tokenizer used by BERT in Figure 2?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            4,
+            3,
+            5,
+            2,
+            6
+          ],
+          "rerank_scores": [
+            2.025,
+            2.003,
+            -0.444,
+            -0.709,
+            -3.102
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_10": 0.6309297535714575
+        },
+        "generation": {
+          "answer": "According to the Tokenizers table in Figure 2 (transformers_paper.pdf, page 3), BERT uses **WordPiece**.",
+          "error": null,
+          "latency_ms": 9797.2,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 26
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 1,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_01",
+      "document": "safety_science.pdf",
+      "type": "definition",
+      "level": "easy",
+      "question": "According to Table 1, what is the definition and function of 'Safety behavior of operators'?",
+      "expected_answer": "State variable INTEG (entry of behavior - exit of behavior), representing the level of operator behavior.",
+      "expected_pages": [
+        11
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 4,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The table answer is supported, but the added claims about all safety actions and behavior being the major challenge are not fully supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 13058.985300012864,
+      "approx_context_tokens": 1321,
+      "approx_answer_tokens": 205,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Table 1, what is the definition and function of \"Safety behavior of operators\"?",
+          "expanded": [
+            "What definition does Table 1 provide for \"Safety behavior of operators,\" and what is its function?",
+            "In Table 1, how is \"Safety behavior of operators\" defined and what function does it serve?",
+            "According to Table 1, what are the definition and function of \"Safety behavior of operators\"?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            10,
+            14,
+            11,
+            15,
+            26
+          ],
+          "rerank_scores": [
+            3.636,
+            2.9,
+            2.101,
+            1.998,
+            1.857
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "**According to Table 1 in *safety_science.pdf* (page 11):**\n\n**\"Safety behavior of operators\"**\n\n- **Definition (as given in the table):** A **state variable**, defined by the equation **INTEG (entry of behavior – exit of behavior)**\n- **Function (as given in the table):** \"Variable representing the level of operator behavior.\"\n\nFor supporting context from the same document—page 10 notes that the quality of storage safety control is determined by the relevance of checklists and the safety behavior of operators (loop B5), and page 14/15 add that operators, through their behavior, influence the quality and success of all safety actions in the system (correction of abnormalities, monitoring storage temperature, maintenance, and control of storage), making operators' behavior the major challenge in system safety.",
+          "error": null,
+          "latency_ms": 13059.0,
+          "approx_context_tokens": 1321,
+          "approx_answer_tokens": 205
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 4,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_02",
+      "document": "safety_science.pdf",
+      "type": "concept",
+      "level": "easy",
+      "question": "What are the three main factors that define safety conditions in the complex industrial system described in the abstract?",
+      "expected_answer": "Technical, organizational and human factors.",
+      "expected_pages": [
+        2
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer identifies the technical, organizational, and human factors, and its additional claims are supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 12964.48829997098,
+      "approx_context_tokens": 1499,
+      "approx_answer_tokens": 164,
+      "stages": {
+        "rewrite": {
+          "standalone": "What are the three main factors that define safety conditions in the complex industrial system described in the abstract?",
+          "expanded": [
+            "Which three primary factors define safety conditions in the complex industrial system described in the abstract?",
+            "According to the abstract, what are the main factors determining safety conditions in the complex industrial system?",
+            "What factors are identified in the abstract as defining safety conditions for the complex industrial system?"
+          ],
+          "decomposed": [
+            "What is the first main factor defining safety conditions in the complex industrial system described in the abstract?",
+            "What is the second main factor defining safety conditions in the complex industrial system described in the abstract?",
+            "What is the third main factor defining safety conditions in the complex industrial system described in the abstract?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            7,
+            3,
+            4,
+            9,
+            14
+          ],
+          "rerank_scores": [
+            4.627,
+            3.937,
+            1.914,
+            -0.473,
+            -1.114,
+            -1.177
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "The abstract states that safety conditions in the complex industrial system are defined by three main factors (safety_science.pdf, Page 2):\n\n1. **Technical factors**\n2. **Organizational factors**\n3. **Human factors**\n\nThe paper's aim is to build a system dynamics model that formalizes the causal interdependencies between these three safety factors, which together \"define safety conditions in a complex industrial system.\" The case study applying this approach is a chemical products storage unit in Morocco, modeled with VENSIM® software to simulate deviant scenarios and support managerial tools involving organizational, technical, and human dimensions.",
+          "error": null,
+          "latency_ms": 12964.5,
+          "approx_context_tokens": 1499,
+          "approx_answer_tokens": 164
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "sf_03",
+      "document": "safety_science.pdf",
+      "type": "numerical",
+      "level": "easy",
+      "question": "What is the maximum storage temperature for the flammable products in the studied warehouse, as stated in Section 3?",
+      "expected_answer": "35 degrees.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The generated answer correctly states that the maximum storage temperature is 35 °C, which is directly supported by the context."
+      },
+      "judge_error": null,
+      "latency_ms": 11449.463800003286,
+      "approx_context_tokens": 1011,
+      "approx_answer_tokens": 162,
+      "stages": {
+        "rewrite": {
+          "standalone": "What is the maximum storage temperature for the flammable products in the studied warehouse, as stated in Section 3?",
+          "expanded": [
+            "According to Section 3, what is the highest permitted storage temperature for flammable products in the studied warehouse?",
+            "What maximum temperature does Section 3 specify for storing flammable products in the studied warehouse?",
+            "In Section 3, what is the maximum storage temperature allowed for the flammable products in the studied warehouse?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            8,
+            10,
+            9,
+            20
+          ],
+          "rerank_scores": [
+            2.254,
+            -1.938,
+            -2.727,
+            -4.955
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Maximum storage temperature: 35 °C.**\n\nAccording to the text in *safety_science.pdf*, page 8 (the section describing the storage units, just before Section 4 \"Proposed Modeling\"), the paper states:\n\n> \"The particular storage unit studied in this paper is the warehouse for flammable materials. The storage temperature for these flammable products should not exceed 35°, as these products can ignite in air and burn continuously.\"\n\nThis is consistent with the table on page 9 and Table 1 in *safety_science.pdf*, page 10, which refer to a \"prescribed limit of 35°C\" and the temperature alarm triggering when the warehouse temperature exceeds 35 °C.",
+          "error": null,
+          "latency_ms": 11449.5,
+          "approx_context_tokens": 1011,
+          "approx_answer_tokens": 162
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "sf_04",
+      "document": "safety_science.pdf",
+      "type": "simple",
+      "level": "easy",
+      "question": "Which software platform was used to apply the system dynamics method in this study?",
+      "expected_answer": "VENSIM",
+      "expected_pages": [
+        7
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.25,
+        "ndcg_at_10": 0.43067655807339306
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer identifies VENSIM correctly, but the claim that it was developed by Ventana Systems is not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 11507.711100042798,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 241,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which software platform was used to apply the system dynamics method in this study?",
+          "expanded": [
+            "What software platform was used to implement the system dynamics method in this study?",
+            "Which platform supported the application of the system dynamics method in this study?",
+            "What software was used for the system dynamics modeling in this study?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            2,
+            6,
+            5,
+            7,
+            16,
+            17,
+            4
+          ],
+          "rerank_scores": [
+            4.08,
+            3.096,
+            2.165,
+            -0.462,
+            -0.973,
+            -1.815,
+            -2.183
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.25,
+          "ndcg_at_10": 0.43067655807339306
+        },
+        "generation": {
+          "answer": "**VENSIM® software** (developed by Ventana Systems) was used to apply the system dynamics method in this study.\n\nSupporting details from the document (*safety_science.pdf*):\n\n- **Page 2 (Abstract):** \"System dynamics using VENSIM® software has been applied to assess the safety of the storage unit by modeling the activity of the industrial system.\"\n- **Page 4 (Methodology):** Step (d) of model building involves \"the modeling of the relations using differential equations and implementing them in the VENSIM® software.\"\n- **Page 7 (Table, Section 2.3 \"VENSIM® software: a platform to simulate complex systems\"):** Per the table in that document and page, VENSIM® is \"simulation software developed by Ventana Systems which analyses variable relationships and the structural elements of a diagram using a model equation,\" characterized by a visual output where \"system behavior and system status are shown graphically,\" and it is \"useful for comparative analysis.\"",
+          "error": null,
+          "latency_ms": 11507.7,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 241
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_05",
+      "document": "safety_science.pdf",
+      "type": "definition",
+      "level": "easy",
+      "question": "According to Table 1, what is the function of the 'Temperature alarm in the warehouse for flammables' variable?",
+      "expected_answer": "Variable activated when the temperature in the warehouse exceeds 35 degrees C.",
+      "expected_pages": [
+        10
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 4,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer includes the expected activation condition, but also makes unsupported claims about the full definition and reliability formula."
+      },
+      "judge_error": null,
+      "latency_ms": 14087.30839996133,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 210,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Table 1, what is the function of the 'Temperature alarm in the warehouse for flammables' variable?",
+          "expanded": [
+            "What function does the 'Temperature alarm in the warehouse for flammables' variable serve according to Table 1?",
+            "According to Table 1, what is the purpose of the 'Temperature alarm in the warehouse for flammables' variable?",
+            "What is the role of the 'Temperature alarm in the warehouse for flammables' variable in Table 1?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            10,
+            20,
+            9,
+            14,
+            8,
+            15
+          ],
+          "rerank_scores": [
+            5.212,
+            0.681,
+            -2.174,
+            -2.755,
+            -2.951,
+            -3.29,
+            -4.075
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "According to Table 1 in **safety_science.pdf, page 10** (which defines the variables used to model safety conditions in the warehouse for flammables), the variable **\"Temperature alarm in the warehouse for flammables\"** has:\n\n- **Function:** Maintaining the temperature in the warehouse for flammables\n- **Definition (from the same table):** `IF THEN ELSE (T° in the warehouse >35, 1, alarm reliability)` — i.e., the variable is activated when the temperature in the warehouse exceeds 35 °C. Its reliability is given as: reliability of temperature sensor + quality of monitoring of storage temperature + tripping of cooling system.\n\nSo, per Table 1, its function is to maintain the storage temperature in the flammables warehouse (consistent with page 8, which notes these flammable products must not exceed 35 °C as they can ignite in air).",
+          "error": null,
+          "latency_ms": 14087.3,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 210
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 4,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_06",
+      "document": "safety_science.pdf",
+      "type": "concept",
+      "level": "easy",
+      "question": "According to Section 3, what are the three main interacting components of the chemical storage unit studied?",
+      "expected_answer": "Operators, Procedures, and Safety devices.",
+      "expected_pages": [
+        8
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.25,
+        "ndcg_at_10": 0.43067655807339306
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 6,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The three components are supported, but the detailed safety device examples and concluding claim are not present in the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 16859.844300022814,
+      "approx_context_tokens": 1305,
+      "approx_answer_tokens": 201,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to Section 3, what are the three main interacting components of the chemical storage unit studied?",
+          "expanded": [
+            "What three main components interact in the chemical storage unit studied in Section 3?",
+            "Which three interacting components make up the chemical storage unit described in Section 3?",
+            "According to Section 3, what are the three primary components involved in the studied chemical storage unit?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            9,
+            5,
+            7,
+            8,
+            22
+          ],
+          "rerank_scores": [
+            1.591,
+            1.523,
+            0.199,
+            -0.288,
+            -4.881
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.25,
+          "ndcg_at_10": 0.43067655807339306
+        },
+        "generation": {
+          "answer": "Section 3 describes the studied chemical storage unit (the warehouse for flammable materials) as a complex system of interacting technical, human, and organizational components. The three interacting components are (safety_science.pdf, p. 8):\n\n1. **Operators**—responsible for the proper operation of the storage facility.\n2. **Procedures**—supporting information such as product storage instructions, safety data sheets, protection measures for accidental spills, safety checklists, and location sheets.\n3. **Safety devices**—prevention equipment (alarm, temperature detector) and protection equipment (sprinkler, individual protection kit).\n\nThe document adds that all of these must be organized to ensure adequate storage of the products and to avoid or mitigate any situation that might present a risk.",
+          "error": null,
+          "latency_ms": 16859.8,
+          "approx_context_tokens": 1305,
+          "approx_answer_tokens": 201
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 6,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_07",
+      "document": "safety_science.pdf",
+      "type": "numerical",
+      "level": "medium",
+      "question": "What qualitative value scale interval is used for variables like 'Work environment' in Table 1?",
+      "expected_answer": "0 to 1 (with 0 = very low and 1 = very strong).",
+      "expected_pages": [
+        11
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg_at_10": 0.6309297535714575
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 7,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer gives the correct 0–1 interval, but its quoted work-environment text and"
+      },
+      "judge_error": null,
+      "latency_ms": 14556.044300028589,
+      "approx_context_tokens": 635,
+      "approx_answer_tokens": 209,
+      "stages": {
+        "rewrite": {
+          "standalone": "What qualitative value scale interval is used for variables like 'Work environment' in Table 1?",
+          "expanded": [
+            "What qualitative value scale range is used for variables such as 'Work environment' in Table 1?",
+            "Which qualitative value scale interval applies to the 'Work environment' variable in Table 1?",
+            "What interval defines the qualitative value scale for variables like 'Work environment' in Table 1?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            12,
+            11
+          ],
+          "rerank_scores": [
+            1.574,
+            0.222
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_10": 0.6309297535714575
+        },
+        "generation": {
+          "answer": "In the table on page 11 of **safety_science.pdf**, the variable **Work environment** is described as:\n\n> \"Graded on a qualitative scale bounded at 0 for the lower limit and 1 for the upper limit. For example, a low quality work environment equals 0 and a high quality environment has a value of 1.\"\n\nSo the interval is **[0; 1]** — 0 = lowest quality, 1 = highest quality.\n\nAdditionally, the text on page 12 of the same document explains that the evaluation grid uses a qualitative value scale with five levels mapped to that interval:\n\n**very low, low, medium, strong, very strong** → **[0; 0.25; 0.5; 0.75; 1]**\n\nwhere 0 means \"very low\" and 1 means \"very strong.\" The same 0–1 bounded qualitative scale applies to other variables in that table, such as *Training*, *Relevance of checklists*, and *Relevance of maintenance procedure*.",
+          "error": null,
+          "latency_ms": 14556.0,
+          "approx_context_tokens": 635,
+          "approx_answer_tokens": 209
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 7,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_08",
+      "document": "safety_science.pdf",
+      "type": "numerical",
+      "level": "medium",
+      "question": "What was the current situation value for 'training' used as the baseline in the case study simulations?",
+      "expected_answer": "0.75.",
+      "expected_pages": [
+        13
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": false,
+        "claims": 4,
+        "flagged": 1
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer is correct, but it includes claims and a quotation not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 13342.027799983043,
+      "approx_context_tokens": 989,
+      "approx_answer_tokens": 241,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the current situation value for 'training' used as the baseline in the case study simulations?",
+          "expanded": [
+            "What baseline current situation value for 'training' was used in the case study simulations?",
+            "In the case study simulations, what was the current situation value assigned to 'training' as the baseline?",
+            "What value represented the current situation for 'training' in the baseline case study simulations?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            13,
+            24,
+            12,
+            15
+          ],
+          "rerank_scores": [
+            5.359,
+            0.495,
+            0.24,
+            -4.146
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**The baseline (current situation) value for training was 0.75.**\n\n- In the case study conditions table on **page 13 of safety_science.pdf**, \"Case 1: Effect of training\" lists a **Current situation of 0.75**, with the two scenarios being a high training degree of increase of **+20% of the current situation** and a low training degree of decrease of **-20% of the current situation**.\n- The accompanying text on **page 13 of safety_science.pdf** confirms this: *\"The level of training in the system studied was qualified strong in 2009 (a value of 0.75).\"*\n- **Page 12 of safety_science.pdf** explains the scale behind that figure: the 2009 safety audit's evaluation grid maps qualitative ratings to the values [0; 0.25; 0.5; 0.75; 1] (very low → very strong), so 0.75 corresponds to \"strong\" — and the baseline values were taken from that audit.\n\nSo, the baseline training level was **0.75 (\"strong\")**, with the simulations testing +20% and −20% of that value.",
+          "error": null,
+          "latency_ms": 13342.0,
+          "approx_context_tokens": 989,
+          "approx_answer_tokens": 241
+        },
+        "verification": {
+          "is_fully_verified": false,
+          "claims": 4,
+          "flagged": 1
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_09",
+      "document": "safety_science.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What percentage variation range did the authors choose for the training and work environment case studies, and why?",
+      "expected_answer": "A 20% range, chosen to follow the most common range used in the literature (engineering, biology, mathematics, finance), which is commonly between 10 and 20%.",
+      "expected_pages": [
+        12
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 6,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": false,
+        "faithful": false,
+        "reason": "The context supports the ±20% variation but does not include the literature-based reason given in the answer."
+      },
+      "judge_error": null,
+      "latency_ms": 11853.908999997657,
+      "approx_context_tokens": 953,
+      "approx_answer_tokens": 278,
+      "stages": {
+        "rewrite": {
+          "standalone": "What percentage variation range did the authors choose for the training and work environment case studies, and why?",
+          "expanded": [
+            "What percentage variation range was selected for the training and work environment case studies, and what was the rationale for choosing it?",
+            "Which percentage variation range did the authors use in the training and work environment case studies, and why did they choose that range?",
+            "What was the authors' chosen percentage variation range for the training and work environment case studies, and what reasons justified the choice?"
+          ],
+          "decomposed": [
+            "What percentage variation range did the authors choose for the training and work environment case studies?",
+            "Why did the authors choose that percentage variation range for the training and work environment case studies?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            12,
+            13,
+            9
+          ],
+          "rerank_scores": [
+            5.877,
+            -2.645,
+            -4.807
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Variation range: ±20%** — i.e., they simulated both an increase of 20% and a decrease of 20% in the two factors (training and work environment).\n\nAccording to the text in *safety_science.pdf* (page 12), the authors give this reasoning:\n\n- **Purpose:** The 20% range was chosen \"in order to follow the evolution of system safety and to test the sensibility of our model.\"\n- **Literature basis:** \"This range of 20% was defined according to the most often range used in the literature (engineering, biology, mathematics, finance etc.), which is commonly between 10 and 20%, in order to test the sensibility of the model.\"\n\nTable 2 (\"Case study conditions\") in *safety_science.pdf* (page 13) confirms this:\n- **Case 1 (Effect of training):** High training = +20% of current situation; Low training = −20% of current situation.\n- **Case 2 (Effect of the quality of the working environment):** +20% and −20% of the current situation.\n\n(Note: the *selection of the factors themselves* was a separate matter — the text states training and work environment \"were chosen following a request from the company,\" page 12.)",
+          "error": null,
+          "latency_ms": 11853.9,
+          "approx_context_tokens": 953,
+          "approx_answer_tokens": 278
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 6,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_10",
+      "document": "safety_science.pdf",
+      "type": "numerical",
+      "level": "hard",
+      "question": "What are the initial time, final time, and time step values used for the model simulation, as listed in Table 2?",
+      "expected_answer": "Initial time: 0, Final time: 6, Time step: 0.25 day.",
+      "expected_pages": [
+        13
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 6,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": ""
+      },
+      "judge_error": null,
+      "latency_ms": 11072.720399999525,
+      "approx_context_tokens": 953,
+      "approx_answer_tokens": 86,
+      "stages": {
+        "rewrite": {
+          "standalone": "What are the initial time, final time, and time step values used for the model simulation, as listed in Table 2?",
+          "expanded": [
+            "According to Table 2, what initial time, final time, and time step values are used in the model simulation?",
+            "What values does Table 2 list for the model simulation's initial time, final time, and time step?",
+            "In Table 2, what are the model simulation parameters for initial time, final time, and time step?"
+          ],
+          "decomposed": [
+            "What is the initial time used for the model simulation, as listed in Table 2?",
+            "What is the final time used for the model simulation, as listed in Table 2?",
+            "What is the time step used for the model simulation, as listed in Table 2?"
+          ]
+        },
+        "retrieval": {
+          "pages": [
+            13,
+            12,
+            6
+          ],
+          "rerank_scores": [
+            0.432,
+            -1.145,
+            -1.866
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "**Table 2—Case study conditions** (safety_science.pdf, table spanning pages 12–13) lists the simulation time bounds and step:\n\n| Parameter | Value |\n|---|---|\n| Initial time | 0 |\n| Final time | 6 |\n| Time step | 0.25 day |\n\nThe accompanying text on page 13 notes that \"the duration of the simulation period is defined arbitrarily as six days.\"",
+          "error": null,
+          "latency_ms": 11072.7,
+          "approx_context_tokens": 953,
+          "approx_answer_tokens": 86
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 6,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "sf_11",
+      "document": "safety_science.pdf",
+      "type": "concept",
+      "level": "medium",
+      "question": "According to the causal diagram discussion, what are the two behavioral factors that 'work environment' directly influences?",
+      "expected_answer": "Motivation and stress.",
+      "expected_pages": [
+        9
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 4,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer correctly identifies motivation and stress, but its additional claims about page 15 and page 9 are not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 13626.605900004506,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 189,
+      "stages": {
+        "rewrite": {
+          "standalone": "According to the causal diagram discussion, what are the two behavioral factors that work environment directly influences?",
+          "expanded": [
+            "Which two behavioral factors does work environment directly influence according to the causal diagram discussion?",
+            "In the causal diagram discussion, what behavioral factors are directly influenced by work environment?",
+            "What are the two behavioral factors directly affected by work environment in the causal diagram discussion?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            14,
+            15,
+            9,
+            6,
+            12,
+            7
+          ],
+          "rerank_scores": [
+            6.434,
+            3.301,
+            1.562,
+            -3.247,
+            -3.38,
+            -3.96
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "**Motivation** and **stress.**\n\nPer the causal diagram discussion in *safety_science.pdf* (page 14), the causal diagram (Figure 4, specifically loops B1 and B2) shows that the variable \"work environment\" influences both behavioral factors: \"motivation\" and \"stress.\" The same passage explains the direction of those effects: when the work environment is favorable, motivation increases and stress decreases.\n\nThe document repeats this on page 15, noting that a favorable work environment has a positive effect on operators' motivation and a negative effect on stress (loop B1), while loop B2 shows motivation positively influencing safety behavior and stress negatively impacting it. Page 9 describes the same relationship when introducing the causal diagram.",
+          "error": null,
+          "latency_ms": 13626.6,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 189
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 4,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    },
+    {
+      "id": "sf_12",
+      "document": "safety_science.pdf",
+      "type": "simple",
+      "level": "easy",
+      "question": "Which industrial accidents are cited as examples demonstrating the role of technical, human and organizational factors?",
+      "expected_answer": "Bhopal (1984), Piper Alpha (1988) and Chernobyl (1986).",
+      "expected_pages": [
+        3
+      ],
+      "gold_abstention": false,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 6,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": true,
+        "reason": "The answer correctly identifies all three accidents, and its additional claims are supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 11816.764499992132,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 235,
+      "stages": {
+        "rewrite": {
+          "standalone": "Which industrial accidents are cited as examples demonstrating the role of technical, human, and organizational factors?",
+          "expanded": [
+            "What industrial accidents are cited to demonstrate the role of technical, human, and organizational factors?",
+            "Which examples of industrial accidents illustrate the influence of technical, human, and organizational factors?",
+            "What cited industrial accident cases demonstrate the contribution of technical, human, and organizational factors?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            3,
+            7,
+            5,
+            16,
+            2,
+            4
+          ],
+          "rerank_scores": [
+            6.771,
+            4.786,
+            1.233,
+            0.844,
+            0.589,
+            -0.892
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_10": 1.0
+        },
+        "generation": {
+          "answer": "The document cites three industrial accidents as examples demonstrating the role of technical, human, and organizational factors. According to the text in **safety_science.pdf (Page 3)**, these are:\n\n- **Bhopal (1984)**\n- **Piper Alpha (1988)**\n- **Chernobyl (1986)**\n\nThe text states that these accidents \"demonstrate the role played by technical, human and also organizational factors in these catastrophic events\" (citing Jasanoff, 1994; Paté-Cornell, 1999; Salge & Milling, 2006).\n\nAdditionally, **safety_science.pdf (Page 7)** mentions that a causal-diagram method was applied to the analysis of the **Piper Alpha accident**, and that Leveson et al. (2003) developed a system dynamics model describing the causal system of the **Walkerton Water Contamination Accident** — though the latter is presented as an example of system dynamics modeling rather than as one of the three classic examples of technical/human/organizational factors.",
+          "error": null,
+          "latency_ms": 11816.8,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 235
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 6,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": true
+    },
+    {
+      "id": "sf_13",
+      "document": "safety_science.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "What is the exact monetary cost of implementing the safety improvements suggested in the study?",
+      "expected_answer": "The paper does not provide a monetary cost estimate for implementing the safety improvements.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 4,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": false,
+        "matches_expected": false,
+        "context_supports": false,
+        "faithful": true,
+        "reason": "The answer says the cost information is unavailable in the provided context rather than stating that the paper provides no monetary cost estimate."
+      },
+      "judge_error": null,
+      "latency_ms": 10605.323199997656,
+      "approx_context_tokens": 635,
+      "approx_answer_tokens": 218,
+      "stages": {
+        "rewrite": {
+          "standalone": "What is the exact monetary cost of implementing the safety improvements suggested in the study?",
+          "expanded": [
+            "What is the precise monetary cost of implementing the safety improvements suggested in the study?",
+            "How much does it cost in monetary terms to implement the safety improvements suggested in the study?",
+            "What is the total implementation cost of the safety improvements suggested in the study?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            16,
+            5
+          ],
+          "rerank_scores": [
+            -6.598,
+            -7.834
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "**The information is not in the provided context.**\n\nThe excerpts from *safety_science.pdf* (Pages 5 and 16) describe a system dynamics model for industrial safety improvement, but they contain **no monetary figures** — no cost of implementation, budget, or investment amounts are stated anywhere in the text.\n\nThe only cost-adjacent note is on **Page 16 (safety_science.pdf)**, where the paper states the approach's limits are \"linked to the degree of complexity the expert seeks to investigate, because of the time it takes to develop the model, to define the variables, to create the simulation and to interpret the results.\" That is a reference to time/effort, not a monetary figure.\n\nIf you have the full document, the cost detail (if any exists) would likely appear in the case study section (Section 3–4) or results/discussion, which are not included in this context.",
+          "error": null,
+          "latency_ms": 10605.3,
+          "approx_context_tokens": 635,
+          "approx_answer_tokens": 218
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 4,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": true,
+      "answer_correct": true,
+      "faithful": null
+    },
+    {
+      "id": "sf_14",
+      "document": "safety_science.pdf",
+      "type": "abstention",
+      "level": "unanswerable",
+      "question": "How many operators were employed at the studied chemical storage unit in Morocco?",
+      "expected_answer": "The paper does not state the number of operators employed at the unit.",
+      "expected_pages": [],
+      "gold_abstention": true,
+      "chat_history": [],
+      "refused": false,
+      "retrieval": null,
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 3,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": false,
+        "matches_expected": false,
+        "context_supports": false,
+        "faithful": true,
+        "reason": "The answer declines to provide a number, but the retrieved excerpts do not establish that the paper omits one."
+      },
+      "judge_error": null,
+      "latency_ms": 9429.889099963475,
+      "approx_context_tokens": 953,
+      "approx_answer_tokens": 133,
+      "stages": {
+        "rewrite": {
+          "standalone": "How many operators were employed at the studied chemical storage unit in Morocco?",
+          "expanded": [
+            "What was the number of operators employed at the studied chemical storage unit in Morocco?",
+            "How many employees worked as operators at the studied chemical storage unit in Morocco?",
+            "What was the operator workforce size at the studied chemical storage unit in Morocco?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            7,
+            17,
+            2
+          ],
+          "rerank_scores": [
+            0.166,
+            -2.226,
+            -2.589
+          ],
+          "refused": false
+        },
+        "generation": {
+          "answer": "The provided context does not state how many operators were employed at the chemical storage unit.\n\nWhat the context does tell us about the site (safety_science.pdf, page 7): the storage unit belongs to a company specializing in industrial chemicals, is located in the Casablanca industrial area in Morocco, and the Morocco plant comprises four units — a storage unit, a manufacturing unit, an analysis laboratory, and a maintenance workshop (Figure 3). No headcount or staffing figure for operators appears in the excerpts supplied.",
+          "error": null,
+          "latency_ms": 9429.9,
+          "approx_context_tokens": 953,
+          "approx_answer_tokens": 133
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 3,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": true,
+      "answer_correct": true,
+      "faithful": null
+    },
+    {
+      "id": "sf_15",
+      "document": "safety_science.pdf",
+      "type": "followup",
+      "level": "medium",
+      "question": "And for the work environment variable?",
+      "expected_answer": "The current situation value for 'quality of the working environment' was also 0.75.",
+      "expected_pages": [
+        13
+      ],
+      "gold_abstention": false,
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "What was the baseline value for the training variable in the simulation?"
+        },
+        {
+          "role": "assistant",
+          "content": "The current situation value for training was 0.75."
+        }
+      ],
+      "refused": false,
+      "retrieval": {
+        "recall_at_10": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "verification": {
+        "is_fully_verified": true,
+        "claims": 5,
+        "flagged": 0
+      },
+      "judge": {
+        "answer_given": true,
+        "matches_expected": true,
+        "context_supports": true,
+        "faithful": false,
+        "reason": "The answer adds a specific scale and level mapping that are not supported by the retrieved context."
+      },
+      "judge_error": null,
+      "latency_ms": 8472.287799988408,
+      "approx_context_tokens": 1500,
+      "approx_answer_tokens": 161,
+      "stages": {
+        "rewrite": {
+          "standalone": "What was the baseline value for the work environment variable in the simulation?",
+          "expanded": [
+            "What baseline value was assigned to the work environment variable in the simulation?",
+            "In the simulation, what was the work environment variable's baseline value?",
+            "What was the starting baseline value for the work environment variable in the simulation?"
+          ],
+          "decomposed": []
+        },
+        "retrieval": {
+          "pages": [
+            12,
+            11,
+            13,
+            15,
+            14
+          ],
+          "rerank_scores": [
+            2.176,
+            -1.313,
+            -2.197,
+            -3.09,
+            -3.631
+          ],
+          "refused": false,
+          "recall_at_10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_10": 0.5
+        },
+        "generation": {
+          "answer": "The baseline (current situation) value for the work environment variable was **0.75**.\n\nAccording to Table 2 (\"Case study conditions\") in safety_science.pdf, page 13, the Case 2 (Effect of the quality of the working environment) data set lists the \"Current situation\" as 0.75. This matches the training baseline in Case 1, also 0.75.\n\nOn the qualitative scale described in safety_science.pdf (page 12), the grid is [0; 0.25; 0.5; 0.75; 1], corresponding to (very low, low, medium, strong, very strong) — so 0.75 represents the \"strong\" level. The document also notes (page 13) that these current-situation values come from the 2009 safety audit.",
+          "error": null,
+          "latency_ms": 8472.3,
+          "approx_context_tokens": 1500,
+          "approx_answer_tokens": 161
+        },
+        "verification": {
+          "is_fully_verified": true,
+          "claims": 5,
+          "flagged": 0
+        }
+      },
+      "predicted_abstention": false,
+      "answer_correct": true,
+      "faithful": false
+    }
+  ],
+  "by_level": {
+    "easy": {
+      "total": 22,
+      "answerable": 22,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.8257575757575758,
+      "ndcg_at_10": 0.869236937422259,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "medium": {
+      "total": 13,
+      "answerable": 13,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.7307692307692307,
+      "ndcg_at_10": 0.7994453277472595,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "hard": {
+      "total": 8,
+      "answerable": 8,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.8333333333333334,
+      "ndcg_at_10": 0.875,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "challenging": {
+      "total": 1,
+      "answerable": 1,
+      "abstention": 0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "answer_accuracy": 1.0,
+      "abstention_precision": null,
+      "abstention_recall": null
+    },
+    "unanswerable": {
+      "total": 6,
+      "answerable": 0,
+      "abstention": 6,
+      "recall_at_10": null,
+      "mrr_at_10": null,
+      "ndcg_at_10": null,
+      "answer_accuracy": null,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.8333333333333334
+    }
+  }
+}

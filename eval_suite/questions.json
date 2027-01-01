@@ -1,50 +1,524 @@
 [
   {
-    "id": "fin_01",
+    "id": "ns_01",
     "document": "northstar_financial.pdf",
     "type": "numerical",
-    "question": "What is the sum of Revenue and Cost of goods sold for 2025?",
-    "expected_answer": "£3,816,000",
+    "level": "easy",
+    "question": "What was the on-time dispatch percentage in 2024?",
+    "expected_answer": "94.8%.",
+    "expected_keywords": ["94.8%", "on-time dispatch"],
+    "expected_pages": [8]
+  },
+  {
+    "id": "ns_02",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "easy",
+    "question": "What was Northstar's return rate percentage in 2025?",
+    "expected_answer": "2.1%.",
+    "expected_keywords": ["2.1%", "return rate"],
+    "expected_pages": [8]
+  },
+  {
+    "id": "ns_03",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "easy",
+    "question": "What was the average parcel weight in 2025?",
+    "expected_answer": "2.4 kg.",
+    "expected_keywords": ["average parcel weight", "2.4"],
+    "expected_pages": [8]
+  },
+  {
+    "id": "ns_04",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "easy",
+    "question": "What was Northstar's revenue in 2023?",
+    "expected_answer": "£1,850,000.",
+    "expected_keywords": ["£1,850,000"],
     "expected_pages": [2]
   },
   {
-    "id": "fin_neg_01",
+    "id": "ns_05",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "easy",
+    "question": "What was the operating expenses figure for 2025?",
+    "expected_answer": "£708,000.",
+    "expected_keywords": ["operating expenses", "£708,000"],
+    "expected_pages": [2]
+  },
+  {
+    "id": "ns_06",
+    "document": "northstar_financial.pdf",
+    "type": "comparison",
+    "level": "medium",
+    "question": "Which channel had a higher average order value, email or telephone, and by how much?",
+    "expected_answer": "Telephone had the higher average order value (£143 versus £116 for email), £27 higher.",
+    "expected_keywords": ["Telephone", "£143", "Email", "£116"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "ns_07",
+    "document": "northstar_financial.pdf",
+    "type": "comparison",
+    "level": "medium",
+    "question": "Which region generated more revenue in 2025, the North or the South?",
+    "expected_answer": "The South region generated more revenue (£960,000 versus £720,000 for the North).",
+    "expected_keywords": ["South", "£960,000", "North", "£720,000"],
+    "expected_pages": [5]
+  },
+  {
+    "id": "ns_08",
+    "document": "northstar_financial.pdf",
+    "type": "comparison",
+    "level": "medium",
+    "question": "Which product category generated more revenue in 2025, paper products or printer supplies?",
+    "expected_answer": "Paper products generated more revenue (£960,000 versus £720,000 for printer supplies).",
+    "expected_keywords": ["Paper products", "£960,000", "Printer supplies", "£720,000"],
+    "expected_pages": [4]
+  },
+  {
+    "id": "ns_09",
+    "document": "northstar_financial.pdf",
+    "type": "simple",
+    "level": "medium",
+    "question": "Which customer service channel was the fastest based on response time?",
+    "expected_answer": "Web chat was the fastest channel, with a response time of less than one minute.",
+    "expected_keywords": ["Web chat"],
+    "expected_pages": [9]
+  },
+  {
+    "id": "ns_10",
+    "document": "northstar_financial.pdf",
+    "type": "comparison",
+    "level": "medium",
+    "question": "How much higher was the independent professionals' average order value than the home offices' average order value?",
+    "expected_answer": "£400 higher (£800 for independent professionals versus £400 for home offices).",
+    "expected_keywords": ["independent professionals", "£800", "home offices", "£400"],
+    "expected_pages": [6]
+  },
+  {
+    "id": "ns_11",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "By how much did cost of goods sold increase from 2023 to 2025?",
+    "expected_answer": "£306,000 (from £1,110,000 to £1,416,000).",
+    "expected_keywords": ["cost of goods sold", "£1,110,000", "£1,416,000"],
+    "expected_pages": [2]
+  },
+  {
+    "id": "ns_12",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What was the combined revenue from the three best-selling products in 2025?",
+    "expected_answer": "£255,000 (£100,000 + £80,000 + £75,000).",
+    "expected_keywords": ["£100,000", "£80,000", "£75,000"],
+    "expected_pages": [7]
+  },
+  {
+    "id": "ns_13",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What was the combined 2025 revenue of the printer supplies and writing instruments categories?",
+    "expected_answer": "£1,080,000 (£720,000 + £360,000).",
+    "expected_keywords": ["printer supplies", "£720,000", "writing instruments", "£360,000"],
+    "expected_pages": [4]
+  },
+  {
+    "id": "ns_14",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "challenging",
+    "question": "Northstar processed 4,800 orders in 2025. How many of those came from customers other than small businesses?",
+    "expected_answer": "2,400 orders (4,800 total minus 2,400 from small businesses).",
+    "expected_keywords": ["4,800", "2,400", "small businesses"],
+    "expected_pages": [6]
+  },
+  {
+    "id": "ns_15",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What was Northstar's operating expenses as a percentage of its 2025 revenue?",
+    "expected_answer": "29.5% (£708,000 / £2,400,000).",
+    "expected_keywords": ["operating expenses", "£708,000", "£2,400,000"],
+    "expected_pages": [2]
+  },
+  {
+    "id": "ns_16",
+    "document": "northstar_financial.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "Marketing spend was £300,000 in 2025. What percentage of total revenue does this represent?",
+    "expected_answer": "12.5% of total revenue.",
+    "expected_keywords": ["marketing", "£300,000", "12.5%"],
+    "expected_pages": [9]
+  },
+  {
+    "id": "ns_17",
     "document": "northstar_financial.pdf",
     "type": "abstention",
-    "question": "What was the total revenue in 2026?",
-    "expected_answer": "The information is not in the provided context.",
-    "expected_pages": []
+    "level": "unanswerable",
+    "question": "What was Northstar's projected revenue for 2026?",
+    "expected_answer": "The report does not provide any revenue projection for 2026.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "ns_18",
+    "document": "northstar_financial.pdf",
+    "type": "abstention",
+    "level": "unanswerable",
+    "question": "How many individual suppliers does Northstar list as working with the company in this report?",
+    "expected_answer": "The report does not state the number of suppliers Northstar works with.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "ns_19",
+    "document": "northstar_financial.pdf",
+    "type": "followup",
+    "level": "medium",
+    "question": "What about 2024?",
+    "expected_answer": "The on-time dispatch percentage in 2024 was 94.8%.",
+    "expected_keywords": ["94.8%", "on-time dispatch", "2024"],
+    "expected_pages": [8],
+    "chat_history": [
+      {"role": "user", "content": "What was Northstar's on-time dispatch percentage in 2025?"},
+      {"role": "assistant", "content": "The on-time dispatch percentage in 2025 was 96.1%."}
+    ]
+  },
+  {
+    "id": "ns_20",
+    "document": "northstar_financial.pdf",
+    "type": "followup",
+    "level": "medium",
+    "question": "And for 2023?",
+    "expected_answer": "Northstar's revenue in 2023 was £1,850,000.",
+    "expected_keywords": ["£1,850,000", "2023"],
+    "expected_pages": [2],
+    "chat_history": [
+      {"role": "user", "content": "What was Northstar's revenue in 2025?"},
+      {"role": "assistant", "content": "Northstar's revenue in 2025 was £2,400,000."}
+    ]
   },
   {
     "id": "tf_01",
     "document": "transformers_paper.pdf",
     "type": "table_extraction",
+    "level": "easy",
     "question": "According to the Heads table, what are the example datasets used for Sequence Classification?",
     "expected_answer": "GLUE, SST, MNLI",
+    "expected_keywords": ["GLUE", "SST", "MNLI"],
     "expected_pages": [3]
   },
   {
     "id": "tf_02",
     "document": "transformers_paper.pdf",
     "type": "simple",
+    "level": "easy",
     "question": "Who are the authors of the Transformers library paper?",
-    "expected_answer": "Thomas Wolf, Lysandre Debut, Victor Sanh, etc.",
+    "expected_answer": "Thomas Wolf, Lysandre Debut, Victor Sanh, et al. (Hugging Face)",
+    "expected_keywords": ["Thomas Wolf"],
     "expected_pages": [1]
   },
   {
-    "id": "safety_01",
+    "id": "tf_03",
+    "document": "transformers_paper.pdf",
+    "type": "simple",
+    "level": "easy",
+    "question": "Under which license is the Transformers library released?",
+    "expected_answer": "Apache 2.0 license",
+    "expected_keywords": ["Apache 2.0"],
+    "expected_pages": [1]
+  },
+  {
+    "id": "tf_04",
+    "document": "transformers_paper.pdf",
+    "type": "definition",
+    "level": "easy",
+    "question": "According to Figure 2's Heads table, what are the example datasets listed for the Masked LM head?",
+    "expected_answer": "Wikitext, C4",
+    "expected_keywords": ["Wikitext", "C4"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "tf_05",
+    "document": "transformers_paper.pdf",
+    "type": "definition",
+    "level": "easy",
+    "question": "According to Figure 2, which tokenizer is used by GPT-2?",
+    "expected_answer": "Byte-Level BPE",
+    "expected_keywords": ["Byte-Level BPE"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "tf_06",
+    "document": "transformers_paper.pdf",
+    "type": "definition",
+    "level": "easy",
+    "question": "Which tokenizer does BERT use, according to Figure 2?",
+    "expected_answer": "WordPiece",
+    "expected_keywords": ["WordPiece"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "tf_07",
+    "document": "transformers_paper.pdf",
+    "type": "simple",
+    "level": "easy",
+    "question": "How many user models did the Model Hub contain at the time the paper was written?",
+    "expected_answer": "2,097 user models",
+    "expected_keywords": ["2,097"],
+    "expected_pages": [4]
+  },
+  {
+    "id": "tf_08",
+    "document": "transformers_paper.pdf",
+    "type": "concept",
+    "level": "easy",
+    "question": "According to the paper, how many external contributors supported the Transformers library at the time of publication?",
+    "expected_answer": "Over 400 external contributors.",
+    "expected_keywords": ["400"],
+    "expected_pages": [1]
+  },
+  {
+    "id": "tf_09",
+    "document": "transformers_paper.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What speedup did ONNX achieve for the BERT, RoBERTa, and GPT-2 models when converting them from the Transformers library?",
+    "expected_answer": "Nearly a 4x speedup.",
+    "expected_keywords": ["4x", "ONNX"],
+    "expected_pages": [6]
+  },
+  {
+    "id": "tf_10",
+    "document": "transformers_paper.pdf",
+    "type": "concept",
+    "level": "easy",
+    "question": "Which three building blocks fully define every model in the Transformers library, according to the Library Design section?",
+    "expected_answer": "A tokenizer, a transformer, and a head.",
+    "expected_keywords": ["tokenizer", "transformer", "head"],
+    "expected_pages": [2]
+  },
+  {
+    "id": "tf_11",
+    "document": "transformers_paper.pdf",
+    "type": "simple",
+    "level": "medium",
+    "question": "Which company's framework 'Jiant' allowed researchers to experiment with different pretraining methods for Transformers, according to the Community Case Studies section?",
+    "expected_answer": "Researchers at NYU developed Jiant.",
+    "expected_keywords": ["NYU", "Jiant"],
+    "expected_pages": [6]
+  },
+  {
+    "id": "tf_12",
+    "document": "transformers_paper.pdf",
+    "type": "table_extraction",
+    "level": "easy",
+    "question": "According to Figure 2's Heads table, what are the example datasets listed for the Conditional Generation head?",
+    "expected_answer": "WMT, IWSLT, CNN/DM, XSum",
+    "expected_keywords": ["WMT", "IWSLT", "CNN/DM", "XSum"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "tf_13",
+    "document": "transformers_paper.pdf",
+    "type": "abstention",
+    "level": "unanswerable",
+    "question": "What is the exact download count for DistilBERT as of May 2020?",
+    "expected_answer": "The paper does not state a specific download count for DistilBERT.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "tf_14",
+    "document": "transformers_paper.pdf",
+    "type": "abstention",
+    "level": "unanswerable",
+    "question": "What is the maximum context length supported by the GPT-2 model in the Transformers library?",
+    "expected_answer": "The paper does not specify a maximum context length for GPT-2.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "tf_15",
+    "document": "transformers_paper.pdf",
+    "type": "followup",
+    "level": "medium",
+    "question": "What tokenizer does BERT use?",
+    "expected_answer": "WordPiece.",
+    "expected_keywords": ["WordPiece"],
+    "expected_pages": [3],
+    "chat_history": [
+      {"role": "user", "content": "Which tokenizer does GPT-2 use according to Figure 2?"},
+      {"role": "assistant", "content": "GPT-2 uses Byte-Level BPE."}
+    ]
+  },
+  {
+    "id": "sf_01",
     "document": "safety_science.pdf",
     "type": "definition",
+    "level": "easy",
     "question": "According to Table 1, what is the definition and function of 'Safety behavior of operators'?",
     "expected_answer": "State variable INTEG (entry of behavior - exit of behavior), representing the level of operator behavior.",
+    "expected_keywords": ["Safety behavior of operators", "INTEG"],
     "expected_pages": [11]
   },
   {
-    "id": "safety_02",
+    "id": "sf_02",
     "document": "safety_science.pdf",
     "type": "concept",
-    "question": "What are the three main factors that define safety conditions in the complex industrial system?",
-    "expected_answer": "technical, organizational and human factors",
+    "level": "easy",
+    "question": "What are the three main factors that define safety conditions in the complex industrial system described in the abstract?",
+    "expected_answer": "Technical, organizational and human factors.",
+    "expected_keywords": ["technical", "organizational", "human"],
     "expected_pages": [2]
+  },
+  {
+    "id": "sf_03",
+    "document": "safety_science.pdf",
+    "type": "numerical",
+    "level": "easy",
+    "question": "What is the maximum storage temperature for the flammable products in the studied warehouse, as stated in Section 3?",
+    "expected_answer": "35 degrees.",
+    "expected_keywords": ["35"],
+    "expected_pages": [8]
+  },
+  {
+    "id": "sf_04",
+    "document": "safety_science.pdf",
+    "type": "simple",
+    "level": "easy",
+    "question": "Which software platform was used to apply the system dynamics method in this study?",
+    "expected_answer": "VENSIM",
+    "expected_keywords": ["VENSIM"],
+    "expected_pages": [7]
+  },
+  {
+    "id": "sf_05",
+    "document": "safety_science.pdf",
+    "type": "definition",
+    "level": "easy",
+    "question": "According to Table 1, what is the function of the 'Temperature alarm in the warehouse for flammables' variable?",
+    "expected_answer": "Variable activated when the temperature in the warehouse exceeds 35 degrees C.",
+    "expected_keywords": ["Temperature alarm", "35"],
+    "expected_pages": [10]
+  },
+  {
+    "id": "sf_06",
+    "document": "safety_science.pdf",
+    "type": "concept",
+    "level": "easy",
+    "question": "According to Section 3, what are the three main interacting components of the chemical storage unit studied?",
+    "expected_answer": "Operators, Procedures, and Safety devices.",
+    "expected_keywords": ["Operators", "Procedures", "Safety devices"],
+    "expected_pages": [8]
+  },
+  {
+    "id": "sf_07",
+    "document": "safety_science.pdf",
+    "type": "numerical",
+    "level": "medium",
+    "question": "What qualitative value scale interval is used for variables like 'Work environment' in Table 1?",
+    "expected_answer": "0 to 1 (with 0 = very low and 1 = very strong).",
+    "expected_keywords": ["0", "1"],
+    "expected_pages": [11]
+  },
+  {
+    "id": "sf_08",
+    "document": "safety_science.pdf",
+    "type": "numerical",
+    "level": "medium",
+    "question": "What was the current situation value for 'training' used as the baseline in the case study simulations?",
+    "expected_answer": "0.75.",
+    "expected_keywords": ["0.75", "training"],
+    "expected_pages": [13]
+  },
+  {
+    "id": "sf_09",
+    "document": "safety_science.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What percentage variation range did the authors choose for the training and work environment case studies, and why?",
+    "expected_answer": "A 20% range, chosen to follow the most common range used in the literature (engineering, biology, mathematics, finance), which is commonly between 10 and 20%.",
+    "expected_keywords": ["20%", "10 and 20%"],
+    "expected_pages": [12]
+  },
+  {
+    "id": "sf_10",
+    "document": "safety_science.pdf",
+    "type": "numerical",
+    "level": "hard",
+    "question": "What are the initial time, final time, and time step values used for the model simulation, as listed in Table 2?",
+    "expected_answer": "Initial time: 0, Final time: 6, Time step: 0.25 day.",
+    "expected_keywords": ["0", "6", "0.25"],
+    "expected_pages": [13]
+  },
+  {
+    "id": "sf_11",
+    "document": "safety_science.pdf",
+    "type": "concept",
+    "level": "medium",
+    "question": "According to the causal diagram discussion, what are the two behavioral factors that 'work environment' directly influences?",
+    "expected_answer": "Motivation and stress.",
+    "expected_keywords": ["motivation", "stress"],
+    "expected_pages": [9]
+  },
+  {
+    "id": "sf_12",
+    "document": "safety_science.pdf",
+    "type": "simple",
+    "level": "easy",
+    "question": "Which industrial accidents are cited as examples demonstrating the role of technical, human and organizational factors?",
+    "expected_answer": "Bhopal (1984), Piper Alpha (1988) and Chernobyl (1986).",
+    "expected_keywords": ["Bhopal", "Piper Alpha", "Chernobyl"],
+    "expected_pages": [3]
+  },
+  {
+    "id": "sf_13",
+    "document": "safety_science.pdf",
+    "type": "abstention",
+    "level": "unanswerable",
+    "question": "What is the exact monetary cost of implementing the safety improvements suggested in the study?",
+    "expected_answer": "The paper does not provide a monetary cost estimate for implementing the safety improvements.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "sf_14",
+    "document": "safety_science.pdf",
+    "type": "abstention",
+    "level": "unanswerable",
+    "question": "How many operators were employed at the studied chemical storage unit in Morocco?",
+    "expected_answer": "The paper does not state the number of operators employed at the unit.",
+    "expected_keywords": [],
+    "expected_pages": [],
+    "answerable": false
+  },
+  {
+    "id": "sf_15",
+    "document": "safety_science.pdf",
+    "type": "followup",
+    "level": "medium",
+    "question": "And for the work environment variable?",
+    "expected_answer": "The current situation value for 'quality of the working environment' was also 0.75.",
+    "expected_keywords": ["0.75", "working environment"],
+    "expected_pages": [13],
+    "chat_history": [
+      {"role": "user", "content": "What was the baseline value for the training variable in the simulation?"},
+      {"role": "assistant", "content": "The current situation value for training was 0.75."}
+    ]
   }
 ]
