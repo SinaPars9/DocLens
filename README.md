@@ -189,7 +189,7 @@ Automated metrics, computed without the judge:
 - **Latency:** per-question p50/p95, plus approximate context and answer token counts.
 - **Breakdowns:** metrics split by question type (numerical, table_extraction, abstention, etc.), by document, and by level.
 
-Judge API or parse errors are recorded as `judge_error` and excluded from accuracy instead of being counted as incorrect. Each run writes per-question stage results (rewrite, retrieval, generation, verification) and run metadata (commit, models, prompt versions, `PIPELINE_VERSION`, config, build mode) to `eval_suite/eval_report.json`. The committed baseline is the Phase 0 fast-mode run on the 50-question gold set; its summary, caveats and regression thresholds are in `eval_suite/eval_results.md`, and the full per-question report is in `eval_suite/eval_report.json`.
+Judge API or parse errors are recorded as `judge_error` and excluded from accuracy instead of being counted as incorrect. Each run writes per-question stage results (rewrite, retrieval, generation, verification) and run metadata (commit, models, prompt versions, `PIPELINE_VERSION`, config, build mode) to `eval_suite/eval_report.json` (ignored by git). The committed baseline is the Phase 0 fast-mode run on the 50-question gold set; its summary, caveats and regression thresholds are in `eval_suite/eval_results.md`, and the full per-question report is archived at `eval_suite/baselines/phase0_fast_mode.json`.
 
 To run the evaluation suite (costs money — every question makes rewriter, generation and judge calls):
 ```bash
@@ -224,7 +224,8 @@ DocLens/
 ├── requirements.txt
 ├── eval_suite/            # Regression testing (data, questions.json, run_eval.py, eval_metrics.py)
 │   ├── eval_results.md    # Baseline summary, caveats and regression thresholds
-│   └── eval_report.json   # Committed Phase 0 baseline report (per-question)
+│   └── baselines/
+│       └── phase0_fast_mode.json  # Committed Phase 0 baseline report (per-question)
 ├── eval_judge_cache/      # Diskcache for LLM-as-a-Judge (ignored by git)
 └── .streamlit             # for dark mode switch in streamlit
 ```
